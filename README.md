@@ -1,5 +1,6 @@
-<h1 align="center"><img src="https://raw.githubusercontent.com/rivesuvacrispa/rives-underground-biomes/refs/heads/fabric/1.20.1/readme/pics/logo.jpg" alt="alt text" width="600" height="600"></h1>
-<h1 align="center">Rives Underground Biomes&nbsp;</h1>
+<h1 align="center"><img src="https://raw.githubusercontent.com/rivesuvacrispa/rives-underground-biomes/refs/heads/fabric/1.20.1/readme/pics/logo.jpg" alt="alt text" width="100%"></h1>
+<h1 align="center"><img src="https://raw.githubusercontent.com/rivesuvacrispa/rives-underground-biomes/refs/heads/fabric/1.20.1/readme/pics/banner.jpg" alt="alt text" width="100%"></h1>
+<h1 align="center">Rives' Underground Biomes&nbsp;</h1>
 <p>This mod's primary goal is to enhance caves under certain biomes, expanding them all the way down to bedrock. This merges surface and underground world together, creating seamless and unique experience.</p>
 <p>Currently, the mod gives these biomes their own underground version:</p>
 <ol>
@@ -261,7 +262,7 @@
     </tbody>
 </table>
 <h2 align="center">Compatibility</h2>
-<p>This project maintains compatibility with most of many popular modern worldgen mods:</p>
+<p>This project maintains compatibility with most of the popular modern worldgen mods:</p>
 <ul>
     <li>TerraBlender</li>
     <li>Biomes O' Plenty</li>
