@@ -25,6 +25,25 @@ fabricApi {
     configureDataGeneration()
 }
 
+def runEnvironment = "Fabric ${project.minecraft_version}"
+def runDirectory = "run-fabric-${project.minecraft_version}"
+
+loom {
+    runs {
+        client {
+            configName = "${runEnvironment} Client"
+            runDir = runDirectory
+        }
+        server {
+            configName = "${runEnvironment} Server"
+            runDir = runDirectory
+        }
+        datagen {
+            configName = "${runEnvironment} Data Generation"
+        }
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
@@ -37,7 +56,7 @@ dependencies {
 
 tasks.register('copyDevMods', Copy) {
     from configurations.devMods
-    into 'run/mods'
+    into "${runDirectory}/mods"
 }
 ['runClient', 'runServer', 'ideaSyncTask'].each { tasks.named(it) { dependsOn 'copyDevMods' } }
 
