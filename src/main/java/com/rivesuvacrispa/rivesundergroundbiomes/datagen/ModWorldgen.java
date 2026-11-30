@@ -25,7 +25,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.features.AquaticFeatures;
 import net.minecraft.data.worldgen.features.CaveFeatures;
 import net.minecraft.data.worldgen.features.FeatureUtils;
@@ -167,7 +167,7 @@ public final class ModWorldgen {
             BlockPredicate.not(BlockPredicate.matchesTag(BlockTags.CORAL_BLOCKS)),
             BlockPredicate.not(BlockPredicate.matchesTag(ModBlockTags.REEF_STRUCTURE)));
 
-    public static void configured(BootstapContext<ConfiguredFeature<?, ?>> context) {
+    public static void configured(BootstrapContext<ConfiguredFeature<?, ?>> context) {
         HolderGetter<ConfiguredFeature<?, ?>> vanilla = context.lookup(Registries.CONFIGURED_FEATURE);
 
         // ice tubes about 6 blocks thick
@@ -281,7 +281,7 @@ public final class ModWorldgen {
                         PlacementUtils.inlinePlaced(
                                 Feature.SIMPLE_BLOCK,
                                 new SimpleBlockConfiguration(weighted(SimpleWeightedRandomList.<BlockState>builder()
-                                        .add(Blocks.GRASS.defaultBlockState(), 30)
+                                        .add(Blocks.SHORT_GRASS.defaultBlockState(), 30)
                                         .add(Blocks.FERN.defaultBlockState(), 20)
                                         .add(Blocks.LARGE_FERN.defaultBlockState(), 6)
                                         .add(Blocks.TALL_GRASS.defaultBlockState(), 5)
@@ -575,7 +575,7 @@ public final class ModWorldgen {
         return weighted(pile);
     }
 
-    public static void placed(BootstapContext<PlacedFeature> context) {
+    public static void placed(BootstrapContext<PlacedFeature> context) {
         HolderGetter<ConfiguredFeature<?, ?>> configured = context.lookup(Registries.CONFIGURED_FEATURE);
 
         place(context, configured, ICE_NET, List.of());
@@ -810,7 +810,7 @@ public final class ModWorldgen {
     }
 
     private static void place(
-            BootstapContext<PlacedFeature> context,
+            BootstrapContext<PlacedFeature> context,
             HolderGetter<ConfiguredFeature<?, ?>> configured,
             String name,
             List<PlacementModifier> modifiers) {

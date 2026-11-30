@@ -4,10 +4,12 @@ import com.mojang.serialization.Codec;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.ModBlockTags;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.Zone;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.loot.LootTable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -99,12 +102,12 @@ abstract class TemplateFeature<C extends FeatureConfiguration> extends Feature<C
             WorldGenLevel level,
             BoundingBox box,
             RandomSource random,
-            Function<BlockEntity, ResourceLocation> lootTable) {
+            Function<BlockEntity, ResourceKey<LootTable>> lootTable) {
         for (BlockPos pos :
                 BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             BlockEntity entity = level.getBlockEntity(pos);
             if (entity instanceof RandomizableContainerBlockEntity) {
-                RandomizableContainerBlockEntity.setLootTable(level, random, pos, lootTable.apply(entity));
+                RandomizableContainer.setBlockEntityLootTable(level, random, pos, lootTable.apply(entity));
             }
         }
     }

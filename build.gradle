@@ -22,7 +22,9 @@ configurations {
 }
 
 fabricApi {
-    configureDataGeneration()
+    configureDataGeneration {
+        outputDirectory = file("src/main/generated-fabric-${project.minecraft_version}")
+    }
 }
 
 def runEnvironment = "Fabric ${project.minecraft_version}"
@@ -68,12 +70,12 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 17
+    it.options.release = 21
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)

@@ -8,11 +8,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -108,7 +108,7 @@ public class DungeonFeature extends Feature<DungeonFeature.Config> {
                 }
                 if (walls != 1) continue;
                 safeSetBlock(level, pos, StructurePiece.reorient(level, pos, config.chest()), replaceable);
-                RandomizableContainerBlockEntity.setLootTable(level, random, pos, BuiltInLootTables.SIMPLE_DUNGEON);
+                RandomizableContainer.setBlockEntityLootTable(level, random, pos, BuiltInLootTables.SIMPLE_DUNGEON);
                 break;
             }
         }

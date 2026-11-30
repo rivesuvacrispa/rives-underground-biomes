@@ -5,8 +5,13 @@ import com.rivesuvacrispa.rivesundergroundbiomes.world.feature.ReefTreasure;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.feature.SunkenSubmarineFeature;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -20,15 +25,22 @@ import net.minecraft.world.level.storage.loot.functions.SetItemDamageFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
 public class ChestLootProvider extends SimpleFabricLootTableProvider {
-    public ChestLootProvider(FabricDataOutput output) {
-        super(output, LootContextParamSets.CHEST);
+    private final CompletableFuture<HolderLookup.Provider> registryLookup;
+
+    public ChestLootProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+        super(output, registryLookup, LootContextParamSets.CHEST);
+        this.registryLookup = registryLookup;
     }
 
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> exporter) {
+    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> exporter) {
+        HolderLookup.Provider registries = registryLookup.join();
+        HolderSet<Enchantment> nonTreasure =
+                registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.IN_ENCHANTING_TABLE);
         exporter.accept(
                 ReefTreasure.LOOT,
                 LootTable.lootTable()
@@ -48,7 +60,7 @@ public class ChestLootProvider extends SimpleFabricLootTableProvider {
                                 .add(EmptyLootItem.emptyItem().setWeight(20))
                                 .add(LootItem.lootTableItem(Items.BOOK)
                                         .setWeight(10)
-                                        .apply(EnchantRandomlyFunction.randomApplicableEnchantment()))
+                                        .apply(EnchantRandomlyFunction.randomApplicableEnchantment(registries)))
                                 .add(item(Items.DIAMOND, 1, 2, 6))
                                 .add(item(Items.GOLDEN_APPLE, 1, 1, 5))
                                 .add(item(Items.HEART_OF_THE_SEA, 1, 1, 2))));
@@ -75,12 +87,12 @@ public class ChestLootProvider extends SimpleFabricLootTableProvider {
                                 .add(LootItem.lootTableItem(Items.BOOK)
                                         .setWeight(12)
                                         .apply(EnchantWithLevelsFunction.enchantWithLevels(
-                                                        UniformGenerator.between(20, 39))
-                                                .allowTreasure()))
+                                                registries, UniformGenerator.between(20, 39))))
                                 .add(LootItem.lootTableItem(Items.DIAMOND_PICKAXE)
                                         .setWeight(4)
                                         .apply(EnchantWithLevelsFunction.enchantWithLevels(
-                                                UniformGenerator.between(20, 39))))
+                                                        registries, UniformGenerator.between(20, 39))
+                                                .fromOptions(nonTreasure)))
                                 .add(LootItem.lootTableItem(Items.TRIDENT)
                                         .setWeight(4)
                                         .apply(SetItemDamageFunction.setDamage(UniformGenerator.between(0.3F, 0.9F))))
@@ -104,7 +116,8 @@ public class ChestLootProvider extends SimpleFabricLootTableProvider {
                                 .add(LootItem.lootTableItem(Items.BOOK)
                                         .setWeight(8)
                                         .apply(EnchantWithLevelsFunction.enchantWithLevels(
-                                                UniformGenerator.between(10, 25))))));
+                                                        registries, UniformGenerator.between(10, 25))
+                                                .fromOptions(nonTreasure)))));
         exporter.accept(
                 AncientRuinFeature.LIBRARY_HIDDEN,
                 LootTable.lootTable()
@@ -122,8 +135,7 @@ public class ChestLootProvider extends SimpleFabricLootTableProvider {
                                 .add(LootItem.lootTableItem(Items.BOOK)
                                         .setWeight(12)
                                         .apply(EnchantWithLevelsFunction.enchantWithLevels(
-                                                        UniformGenerator.between(30, 39))
-                                                .allowTreasure()))
+                                                registries, UniformGenerator.between(30, 39))))
                                 .add(item(Items.ENCHANTED_GOLDEN_APPLE, 1, 1, 1))));
         exporter.accept(
                 AncientRuinFeature.OBSERVATORY,
@@ -157,8 +169,7 @@ public class ChestLootProvider extends SimpleFabricLootTableProvider {
                                 .add(LootItem.lootTableItem(Items.BOOK)
                                         .setWeight(10)
                                         .apply(EnchantWithLevelsFunction.enchantWithLevels(
-                                                        UniformGenerator.between(20, 39))
-                                                .allowTreasure()))
+                                                registries, UniformGenerator.between(20, 39))))
                                 .add(item(Items.GOLDEN_APPLE, 1, 2, 6))
                                 .add(item(Items.RECOVERY_COMPASS, 1, 1, 3))
                                 .add(item(Items.ENCHANTED_GOLDEN_APPLE, 1, 1, 1))));

@@ -1,5 +1,6 @@
 package com.rivesuvacrispa.rivesundergroundbiomes.world.feature;
 
+import com.rivesuvacrispa.rivesundergroundbiomes.world.WorldGenBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.Zone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -36,7 +37,7 @@ public class JungleShaftFeature extends Feature<NoneFeatureConfiguration> {
         int surface = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, cx, cz) - 1;
         BlockPos top = new BlockPos(cx, surface, cz);
         if (!level.getFluidState(top.above()).isEmpty()) return false;
-        if (Zone.ofSurface(level.getBiome(top)) != Zone.JUNGLE) return false;
+        if (Zone.ofSurface(WorldGenBiomes.at(level, top)) != Zone.JUNGLE) return false;
         int bottom = Carving.findCave(level, cx, cz, surface - MIN_DEPTH, surface - MAX_DEPTH, Zone.JUNGLE);
         if (bottom == Integer.MIN_VALUE) return false;
 

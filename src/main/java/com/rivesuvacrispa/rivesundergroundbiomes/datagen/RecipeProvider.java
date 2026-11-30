@@ -6,25 +6,27 @@ import com.rivesuvacrispa.rivesundergroundbiomes.block.Host;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.OreKind;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.concurrent.CompletableFuture;
 
 public class RecipeProvider extends FabricRecipeProvider {
-    public RecipeProvider(FabricDataOutput output) {
-        super(output);
+    public RecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries);
     }
 
     @Override
-    public void buildRecipes(Consumer<FinishedRecipe> exporter) {
+    public void buildRecipes(RecipeOutput exporter) {
         for (Host host : Host.VALUES) {
             for (OreKind kind : OreKind.VALUES) {
                 cook(exporter, ModBlocks.ore(host, kind), kind.smeltResult, kind.smeltXp);
@@ -77,6 +79,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.PEARLSTONE_BRICKS), has(ModBlocks.PEARLSTONE_BRICKS))
                 .save(exporter);
         smeltingResultFromBase(exporter, ModBlocks.SMOOTH_PEARLSTONE, ModBlocks.PEARLSTONE);
+        smeltingResultFromBase(exporter, Blocks.GLASS, ModBlocks.PEARL_SAND);
         stairBuilder(ModBlocks.SMOOTH_PEARLSTONE_STAIRS, Ingredient.of(ModBlocks.SMOOTH_PEARLSTONE))
                 .unlockedBy(getHasName(ModBlocks.SMOOTH_PEARLSTONE), has(ModBlocks.SMOOTH_PEARLSTONE))
                 .save(exporter);
@@ -95,7 +98,7 @@ public class RecipeProvider extends FabricRecipeProvider {
         }
     }
 
-    private static void cook(Consumer<FinishedRecipe> exporter, ItemLike input, Item result, float xp) {
+    private static void cook(RecipeOutput exporter, ItemLike input, Item result, float xp) {
         String group = getItemName(result);
         oreSmelting(exporter, List.of(input), RecipeCategory.MISC, result, xp, 200, group);
         oreBlasting(exporter, List.of(input), RecipeCategory.MISC, result, xp, 100, group);

@@ -16,6 +16,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ColorRGBA;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -23,10 +24,10 @@ import net.minecraft.world.item.SolidBucketItem;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.RedStoneOreBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.SandBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
@@ -99,64 +100,71 @@ public final class ModBlocks {
     public static void init() {
         SANDSLATE = register(
                 "sandslate",
-                new RotatedPillarBlock(Properties.copy(Blocks.DEEPSLATE).mapColor(MapColor.SAND)));
+                new RotatedPillarBlock(Properties.ofLegacyCopy(Blocks.DEEPSLATE).mapColor(MapColor.SAND)));
         MUDSTONE = register(
                 "mudstone",
-                new RotatedPillarBlock(Properties.copy(Blocks.DEEPSLATE)
+                new RotatedPillarBlock(Properties.ofLegacyCopy(Blocks.DEEPSLATE)
                         .mapColor(MapColor.TERRACOTTA_BROWN)
                         .sound(SoundType.MUD_BRICKS)));
-        PERMAFROST =
-                register("permafrost", new Block(Properties.copy(Blocks.STONE).mapColor(MapColor.CLAY)));
+        PERMAFROST = register(
+                "permafrost", new Block(Properties.ofLegacyCopy(Blocks.STONE).mapColor(MapColor.CLAY)));
         GLACISLATE = register(
                 "glacislate",
-                new RotatedPillarBlock(Properties.copy(Blocks.DEEPSLATE).mapColor(MapColor.ICE)));
+                new RotatedPillarBlock(Properties.ofLegacyCopy(Blocks.DEEPSLATE).mapColor(MapColor.ICE)));
         PEARLSTONE = register(
-                "pearlstone", new Block(Properties.copy(Blocks.DEEPSLATE).mapColor(MapColor.QUARTZ)));
+                "pearlstone",
+                new Block(Properties.ofLegacyCopy(Blocks.DEEPSLATE).mapColor(MapColor.QUARTZ)));
         PEARL_SAND = register(
                 "pearl_sand",
-                new SandBlock(0xE4DCF0, Properties.copy(Blocks.SAND).mapColor(MapColor.QUARTZ)));
+                new ColoredFallingBlock(
+                        new ColorRGBA(0xE4DCF0),
+                        Properties.ofLegacyCopy(Blocks.SAND).mapColor(MapColor.QUARTZ)));
         PEARLSTONE_BRICKS = register(
                 "pearlstone_bricks",
-                new Block(Properties.copy(Blocks.DEEPSLATE_BRICKS).mapColor(MapColor.QUARTZ)));
+                new Block(Properties.ofLegacyCopy(Blocks.DEEPSLATE_BRICKS).mapColor(MapColor.QUARTZ)));
         PEARLSTONE_BRICK_STAIRS = register(
                 "pearlstone_brick_stairs",
-                new StairBlock(PEARLSTONE_BRICKS.defaultBlockState(), Properties.copy(PEARLSTONE_BRICKS)));
-        PEARLSTONE_BRICK_SLAB = register("pearlstone_brick_slab", new SlabBlock(Properties.copy(PEARLSTONE_BRICKS)));
+                new StairBlock(PEARLSTONE_BRICKS.defaultBlockState(), Properties.ofLegacyCopy(PEARLSTONE_BRICKS)));
+        PEARLSTONE_BRICK_SLAB =
+                register("pearlstone_brick_slab", new SlabBlock(Properties.ofLegacyCopy(PEARLSTONE_BRICKS)));
         PEARLSTONE_BRICK_WALL = register(
                 "pearlstone_brick_wall",
-                new WallBlock(Properties.copy(PEARLSTONE_BRICKS).forceSolidOn()));
-        CHISELED_PEARLSTONE = register("chiseled_pearlstone", new Block(Properties.copy(PEARLSTONE_BRICKS)));
-        PEARLSTONE_PILLAR = register("pearlstone_pillar", new RotatedPillarBlock(Properties.copy(PEARLSTONE_BRICKS)));
-        SMOOTH_PEARLSTONE = register("smooth_pearlstone", new Block(Properties.copy(PEARLSTONE_BRICKS)));
+                new WallBlock(Properties.ofLegacyCopy(PEARLSTONE_BRICKS).forceSolidOn()));
+        CHISELED_PEARLSTONE = register("chiseled_pearlstone", new Block(Properties.ofLegacyCopy(PEARLSTONE_BRICKS)));
+        PEARLSTONE_PILLAR =
+                register("pearlstone_pillar", new RotatedPillarBlock(Properties.ofLegacyCopy(PEARLSTONE_BRICKS)));
+        SMOOTH_PEARLSTONE = register("smooth_pearlstone", new Block(Properties.ofLegacyCopy(PEARLSTONE_BRICKS)));
         SMOOTH_PEARLSTONE_STAIRS = register(
                 "smooth_pearlstone_stairs",
-                new StairBlock(SMOOTH_PEARLSTONE.defaultBlockState(), Properties.copy(SMOOTH_PEARLSTONE)));
-        SMOOTH_PEARLSTONE_SLAB = register("smooth_pearlstone_slab", new SlabBlock(Properties.copy(SMOOTH_PEARLSTONE)));
+                new StairBlock(SMOOTH_PEARLSTONE.defaultBlockState(), Properties.ofLegacyCopy(SMOOTH_PEARLSTONE)));
+        SMOOTH_PEARLSTONE_SLAB =
+                register("smooth_pearlstone_slab", new SlabBlock(Properties.ofLegacyCopy(SMOOTH_PEARLSTONE)));
         SMOOTH_PEARLSTONE_WALL = register(
                 "smooth_pearlstone_wall",
-                new WallBlock(Properties.copy(SMOOTH_PEARLSTONE).forceSolidOn()));
+                new WallBlock(Properties.ofLegacyCopy(SMOOTH_PEARLSTONE).forceSolidOn()));
         PERMAFROST_BRICKS = register(
                 "permafrost_bricks",
-                new Block(Properties.copy(Blocks.STONE_BRICKS).mapColor(MapColor.CLAY)));
+                new Block(Properties.ofLegacyCopy(Blocks.STONE_BRICKS).mapColor(MapColor.CLAY)));
         PERMAFROST_BRICK_STAIRS = register(
                 "permafrost_brick_stairs",
-                new StairBlock(PERMAFROST_BRICKS.defaultBlockState(), Properties.copy(PERMAFROST_BRICKS)));
-        PERMAFROST_BRICK_SLAB = register("permafrost_brick_slab", new SlabBlock(Properties.copy(PERMAFROST_BRICKS)));
+                new StairBlock(PERMAFROST_BRICKS.defaultBlockState(), Properties.ofLegacyCopy(PERMAFROST_BRICKS)));
+        PERMAFROST_BRICK_SLAB =
+                register("permafrost_brick_slab", new SlabBlock(Properties.ofLegacyCopy(PERMAFROST_BRICKS)));
         PERMAFROST_BRICK_WALL = register(
                 "permafrost_brick_wall",
-                new WallBlock(Properties.copy(PERMAFROST_BRICKS).forceSolidOn()));
+                new WallBlock(Properties.ofLegacyCopy(PERMAFROST_BRICKS).forceSolidOn()));
 
         for (Host host : Host.VALUES) {
             EnumMap<OreKind, Block> ores = new EnumMap<>(OreKind.class);
             for (OreKind kind : OreKind.VALUES) {
-                Properties props = Properties.copy(kind.vanillaOre(host.deep))
+                Properties props = Properties.ofLegacyCopy(kind.vanillaOre(host.deep))
                         .mapColor(host.block().defaultMapColor())
                         .sound(host.oreSound)
                         // vanilla ores are 1.5 harder than their host
                         .strength(host.hardness() + 1.5F, 3.0F);
                 Block ore = kind == OreKind.REDSTONE
                         ? new RedStoneOreBlock(props)
-                        : new DropExperienceBlock(props, kind.xp);
+                        : new DropExperienceBlock(kind.xp, props);
                 ores.put(kind, register(oreName(host, kind), ore));
             }
             ORES.put(host, ores);
@@ -164,11 +172,12 @@ public final class ModBlocks {
         PRISMARINE_CRYSTAL_ORE = register(
                 "prismarine_crystal_ore",
                 new DropExperienceBlock(
-                        Properties.copy(ore(Host.PEARLSTONE, OreKind.LAPIS)).lightLevel(state -> 4),
-                        UniformInt.of(2, 5)));
+                        UniformInt.of(2, 5),
+                        Properties.ofLegacyCopy(ore(Host.PEARLSTONE, OreKind.LAPIS))
+                                .lightLevel(state -> 4)));
         BUDDING_PRISMARINE = register(
                 "budding_prismarine",
-                new BuddingPrismarineBlock(Properties.copy(Blocks.BUDDING_AMETHYST)
+                new BuddingPrismarineBlock(Properties.ofLegacyCopy(Blocks.BUDDING_AMETHYST)
                         .mapColor(MapColor.COLOR_CYAN)
                         .sound(SoundType.STONE)));
         PRISMARINE_CLUSTER = register("prismarine_cluster", new AmethystClusterBlock(7, 3, prismarineBud()));
@@ -195,7 +204,7 @@ public final class ModBlocks {
                 new AmethystClusterBlock(
                         7,
                         3,
-                        Properties.copy(Blocks.AMETHYST_CLUSTER)
+                        Properties.ofLegacyCopy(Blocks.AMETHYST_CLUSTER)
                                 .mapColor(MapColor.ICE)
                                 .strength(0.3F)
                                 .lightLevel(state -> 0)));
@@ -231,13 +240,13 @@ public final class ModBlocks {
                         Block.box(2, 0, 2, 14, 7, 14),
                         (ground, level) -> ground.is(ModBlockTags.ANTHILL_PLACEABLE)));
 
-        THIN_ICE = register("thin_ice", new ThinIceBlock(Properties.copy(Blocks.ICE)));
+        THIN_ICE = register("thin_ice", new ThinIceBlock(Properties.ofLegacyCopy(Blocks.ICE)));
 
         // no block item like powder snow
         QUICKSAND = Registry.register(
                 BuiltInRegistries.BLOCK,
                 RivesUndergroundBiomes.id("quicksand"),
-                new QuicksandBlock(Properties.copy(Blocks.SAND)
+                new QuicksandBlock(Properties.ofLegacyCopy(Blocks.SAND)
                         .dynamicShape()
                         .isViewBlocking((state, level, pos) -> true)
                         .isSuffocating((state, level, pos) -> false)));
@@ -247,11 +256,12 @@ public final class ModBlocks {
                 new SolidBucketItem(QUICKSAND, SoundEvents.SAND_PLACE, new Item.Properties().stacksTo(1)));
         ALL_ITEMS.add(QUICKSAND_BUCKET);
 
-        DESERT_CHEST = register("desert_chest", new BiomeChestBlock(Properties.copy(Blocks.SANDSTONE)));
-        JUNGLE_CHEST = register("jungle_chest", new BiomeChestBlock(Properties.copy(Blocks.JUNGLE_PLANKS)));
-        FROST_CHEST = register("frost_chest", new BiomeChestBlock(Properties.copy(PERMAFROST_BRICKS)));
-        PRISMARINE_CHEST = register("prismarine_chest", new BiomeChestBlock(Properties.copy(Blocks.PRISMARINE)));
-        SPIDER_CHEST = register("spider_chest", new BiomeChestBlock(Properties.copy(Blocks.CHEST)));
+        DESERT_CHEST = register("desert_chest", new BiomeChestBlock(Properties.ofLegacyCopy(Blocks.SANDSTONE)));
+        JUNGLE_CHEST = register("jungle_chest", new BiomeChestBlock(Properties.ofLegacyCopy(Blocks.JUNGLE_PLANKS)));
+        FROST_CHEST = register("frost_chest", new BiomeChestBlock(Properties.ofLegacyCopy(PERMAFROST_BRICKS)));
+        PRISMARINE_CHEST =
+                register("prismarine_chest", new BiomeChestBlock(Properties.ofLegacyCopy(Blocks.PRISMARINE)));
+        SPIDER_CHEST = register("spider_chest", new BiomeChestBlock(Properties.ofLegacyCopy(Blocks.CHEST)));
     }
 
     public static List<Block> chests() {
@@ -263,7 +273,7 @@ public final class ModBlocks {
     }
 
     private static Properties prismarineBud() {
-        return Properties.copy(Blocks.AMETHYST_CLUSTER)
+        return Properties.ofLegacyCopy(Blocks.AMETHYST_CLUSTER)
                 .mapColor(MapColor.COLOR_CYAN)
                 .lightLevel(state -> 0);
     }

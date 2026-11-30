@@ -1,8 +1,10 @@
 package com.rivesuvacrispa.rivesundergroundbiomes.block;
 
+import com.mojang.serialization.MapCodec;
 import com.rivesuvacrispa.rivesundergroundbiomes.ModEntities;
 import com.rivesuvacrispa.rivesundergroundbiomes.entity.Ant;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -21,15 +23,26 @@ public class AnthillBlock extends SmallPlantBlock {
         super(properties, shape, ground);
     }
 
+    @Override
+    protected MapCodec<AnthillBlock> codec() {
+        return simpleCodec(properties -> new AnthillBlock(properties, shape, ground));
+    }
+
     // ants come out only here and in entityInside, not in spawnAfterBreak
     // so anthills washed away by water or blown up release none
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        super.playerWillDestroy(level, pos, state, player);
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        BlockState destroyed = super.playerWillDestroy(level, pos, state, player);
         if (level instanceof ServerLevel server
-                && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, player.getMainHandItem()) == 0) {
+                && EnchantmentHelper.getItemEnchantmentLevel(
+                                level.registryAccess()
+                                        .lookupOrThrow(Registries.ENCHANTMENT)
+                                        .getOrThrow(Enchantments.SILK_TOUCH),
+                                player.getMainHandItem())
+                        == 0) {
             releaseAnts(server, pos, player);
         }
+        return destroyed;
     }
 
     @Override

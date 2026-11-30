@@ -6,8 +6,12 @@ import com.rivesuvacrispa.rivesundergroundbiomes.block.OreKind;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -18,9 +22,11 @@ import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
+import java.util.concurrent.CompletableFuture;
+
 public class LootProvider extends FabricBlockLootTableProvider {
-    public LootProvider(FabricDataOutput output) {
-        super(output);
+    public LootProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries);
     }
 
     @Override
@@ -60,7 +66,7 @@ public class LootProvider extends FabricBlockLootTableProvider {
                                 ModBlocks.PRISMARINE_CRYSTAL_ORE,
                                 LootItem.lootTableItem(Items.PRISMARINE_CRYSTALS)
                                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4)))
-                                        .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE)))));
+                                        .apply(ApplyBonusCount.addOreBonusCount(fortune())))));
         for (Host host : Host.VALUES) {
             for (OreKind kind : OreKind.VALUES) {
                 Block ore = ModBlocks.ore(host, kind);
@@ -85,11 +91,15 @@ public class LootProvider extends FabricBlockLootTableProvider {
                 cluster,
                 LootItem.lootTableItem(Items.PRISMARINE_SHARD)
                         .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4)))
-                        .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))
+                        .apply(ApplyBonusCount.addOreBonusCount(fortune()))
                         .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(ItemTags.CLUSTER_MAX_HARVESTABLES)))
                         .otherwise(applyExplosionDecay(
                                 cluster,
                                 LootItem.lootTableItem(Items.PRISMARINE_SHARD)
                                         .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2))))));
+    }
+
+    private Holder<Enchantment> fortune() {
+        return registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
     }
 }

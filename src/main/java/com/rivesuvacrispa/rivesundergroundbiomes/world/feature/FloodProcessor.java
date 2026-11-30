@@ -1,6 +1,6 @@
 package com.rivesuvacrispa.rivesundergroundbiomes.world.feature;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.rivesuvacrispa.rivesundergroundbiomes.ModFeatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 // for templates built in air but placed underwater
 public class FloodProcessor extends StructureProcessor {
     public static final FloodProcessor INSTANCE = new FloodProcessor();
-    public static final Codec<FloodProcessor> CODEC = Codec.unit(INSTANCE);
+    public static final MapCodec<FloodProcessor> CODEC = MapCodec.unit(INSTANCE);
 
     private FloodProcessor() {}
 

@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-// numbers copied from the Create 6 vanilla ore recipes
+// numbers and format copied from the Create 6 vanilla ore recipes
 // the 12.5% cobblestone by product becomes the ore host block
 public class CreateCrushingProvider implements DataProvider {
     private record Yield(int count, float extraChance, int xp, int time) {}
@@ -25,7 +25,7 @@ public class CreateCrushingProvider implements DataProvider {
     private final PackOutput.PathProvider paths;
 
     public CreateCrushingProvider(FabricDataOutput output) {
-        this.paths = output.createPathProvider(PackOutput.Target.DATA_PACK, "recipes");
+        this.paths = output.createPathProvider(PackOutput.Target.DATA_PACK, "recipe");
     }
 
     @Override
@@ -83,7 +83,7 @@ public class CreateCrushingProvider implements DataProvider {
         ingredient.addProperty("item", id(input));
         ingredients.add(ingredient);
         recipe.add("ingredients", ingredients);
-        recipe.addProperty("processingTime", time);
+        recipe.addProperty("processing_time", time);
         recipe.add("results", results);
         String name = BuiltInRegistries.ITEM.getKey(input.asItem()).getPath();
         return DataProvider.saveStable(writer, recipe, paths.json(RivesUndergroundBiomes.id("crushing/" + name)));
@@ -93,7 +93,7 @@ public class CreateCrushingProvider implements DataProvider {
         JsonObject result = new JsonObject();
         if (chance < 1F) result.addProperty("chance", chance);
         if (count > 1) result.addProperty("count", count);
-        result.addProperty("item", item);
+        result.addProperty("id", item);
         return result;
     }
 

@@ -9,7 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BiomeDefaultFeatures;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
 import net.minecraft.sounds.SoundEvent;
@@ -46,14 +46,14 @@ public class BiomeProvider extends FabricDynamicRegistryProvider {
 
     // features use the same BiomeDefaultFeatures calls in vanilla order
     // any other order crashes with a feature order cycle
-    public static void bootstrap(BootstapContext<Biome> context) {
+    public static void bootstrap(BootstrapContext<Biome> context) {
         context.register(Zone.DESERT.biome, undergroundDesert(context));
         context.register(Zone.JUNGLE.biome, undergroundJungle(context));
         context.register(Zone.ICE.biome, iceCaves(context));
         context.register(Zone.REEF.biome, reef(context, 0x2FC9E0, 0x062A3A));
     }
 
-    private static Biome undergroundDesert(BootstapContext<Biome> context) {
+    private static Biome undergroundDesert(BootstrapContext<Biome> context) {
         MobSpawnSettings.Builder spawns = spawns(EntityType.HUSK, ModEntities.MUMMY_SKELETON, EntityType.SPIDER);
         BiomeGenerationSettings.Builder generation = generation(context);
         BiomeDefaultFeatures.addFossilDecoration(generation);
@@ -73,7 +73,7 @@ public class BiomeProvider extends FabricDynamicRegistryProvider {
                 new AmbientParticleSettings(ParticleTypes.WHITE_ASH, 0.002F));
     }
 
-    private static Biome undergroundJungle(BootstapContext<Biome> context) {
+    private static Biome undergroundJungle(BootstrapContext<Biome> context) {
         MobSpawnSettings.Builder spawns = spawns(EntityType.ZOMBIE, EntityType.SKELETON, ModEntities.JUNGLE_SPIDER);
         spawns.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE_VILLAGER, 5, 1, 1));
         spawns.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(ModEntities.JUNGLE_SLIME, 50, 1, 3));
@@ -94,7 +94,7 @@ public class BiomeProvider extends FabricDynamicRegistryProvider {
                 new AmbientParticleSettings(ParticleTypes.SPORE_BLOSSOM_AIR, 0.003F));
     }
 
-    private static Biome iceCaves(BootstapContext<Biome> context) {
+    private static Biome iceCaves(BootstrapContext<Biome> context) {
         MobSpawnSettings.Builder spawns = spawns(ModEntities.FROZEN, EntityType.STRAY, EntityType.SPIDER);
         BiomeGenerationSettings.Builder generation = generation(context);
         globalOverworldGeneration(generation);
@@ -113,7 +113,7 @@ public class BiomeProvider extends FabricDynamicRegistryProvider {
                 new AmbientParticleSettings(ParticleTypes.SNOWFLAKE, 0.004F));
     }
 
-    private static Biome reef(BootstapContext<Biome> context, int waterColor, int waterFogColor) {
+    private static Biome reef(BootstrapContext<Biome> context, int waterColor, int waterFogColor) {
         MobSpawnSettings.Builder spawns = new MobSpawnSettings.Builder();
         spawns.addSpawn(
                 MobCategory.UNDERGROUND_WATER_CREATURE,
@@ -150,7 +150,7 @@ public class BiomeProvider extends FabricDynamicRegistryProvider {
         return spawns;
     }
 
-    private static BiomeGenerationSettings.Builder generation(BootstapContext<Biome> context) {
+    private static BiomeGenerationSettings.Builder generation(BootstrapContext<Biome> context) {
         return new BiomeGenerationSettings.Builder(
                 context.lookup(Registries.PLACED_FEATURE), context.lookup(Registries.CONFIGURED_CARVER));
     }

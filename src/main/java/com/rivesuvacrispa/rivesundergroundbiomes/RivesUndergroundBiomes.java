@@ -20,7 +20,7 @@ public class RivesUndergroundBiomes implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("Rives' Underground Biomes");
 
     public static ResourceLocation id(String path) {
-        return new ResourceLocation(MOD_ID, path);
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
     @Override
@@ -35,7 +35,7 @@ public class RivesUndergroundBiomes implements ModInitializer {
                 id("main"),
                 FabricItemGroup.builder()
                         .title(Component.translatable("itemGroup." + MOD_ID))
-                        .icon(() -> new ItemStack(ModBlocks.SANDSLATE))
+                        .icon(() -> new ItemStack(ModBlocks.GLOWSHROOM))
                         .displayItems((params, output) -> ModBlocks.ALL_ITEMS.forEach(output::accept))
                         .build());
 

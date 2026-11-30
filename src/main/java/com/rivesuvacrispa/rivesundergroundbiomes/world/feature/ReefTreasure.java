@@ -4,18 +4,20 @@ import com.rivesuvacrispa.rivesundergroundbiomes.ModBlocks;
 import com.rivesuvacrispa.rivesundergroundbiomes.RivesUndergroundBiomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.List;
 
@@ -23,7 +25,8 @@ import java.util.List;
 // rives_underground_biomes:treasure_pile
 // its replaced with treasure pile
 public final class ReefTreasure {
-    public static final ResourceLocation LOOT = RivesUndergroundBiomes.id("chests/reef_ruins");
+    public static final ResourceKey<LootTable> LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE, RivesUndergroundBiomes.id("chests/reef_ruins"));
     public static final List<EntityType<?>> SPAWNER_MOBS = List.of(EntityType.DROWNED, EntityType.GUARDIAN);
 
     private static final String MARKER =
@@ -74,7 +77,7 @@ public final class ReefTreasure {
                         .defaultBlockState()
                         .setValue(ChestBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
                         .setValue(ChestBlock.WATERLOGGED, true));
-        RandomizableContainerBlockEntity.setLootTable(level, random, pos, LOOT);
+        RandomizableContainer.setBlockEntityLootTable(level, random, pos, LOOT);
     }
 
     private static void mound(WorldGenLevel level, BlockPos center, BlockStateProvider pile, RandomSource random) {

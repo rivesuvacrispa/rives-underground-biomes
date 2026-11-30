@@ -4,8 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.rivesuvacrispa.rivesundergroundbiomes.RivesUndergroundBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.ModBlockTags;
+import com.rivesuvacrispa.rivesundergroundbiomes.world.WorldGenBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.Zone;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -20,23 +23,32 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.loot.LootTable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class SunkenSubmarineFeature extends TemplateFeature<SunkenSubmarineFeature.Config> {
     public record Config(
-            List<ResourceLocation> templates, ResourceLocation chests, ResourceLocation barrels, boolean surface)
+            List<ResourceLocation> templates,
+            ResourceKey<LootTable> chests,
+            ResourceKey<LootTable> barrels,
+            boolean surface)
             implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                         ResourceLocation.CODEC.listOf().fieldOf("templates").forGetter(Config::templates),
-                        ResourceLocation.CODEC.fieldOf("chests").forGetter(Config::chests),
-                        ResourceLocation.CODEC.fieldOf("barrels").forGetter(Config::barrels),
+                        ResourceKey.codec(Registries.LOOT_TABLE)
+                                .fieldOf("chests")
+                                .forGetter(Config::chests),
+                        ResourceKey.codec(Registries.LOOT_TABLE)
+                                .fieldOf("barrels")
+                                .forGetter(Config::barrels),
                         Codec.BOOL.fieldOf("surface").forGetter(Config::surface))
                 .apply(instance, Config::new));
     }
 
-    public static final ResourceLocation LOOT = RivesUndergroundBiomes.id("chests/lost_submarine");
+    public static final ResourceKey<LootTable> LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE, RivesUndergroundBiomes.id("chests/lost_submarine"));
     private static final int TRIES = 64;
     private static final float EXPOSED = 0.5F;
     private static final float SUPPORTED = 0.5F;
@@ -108,6 +120,8 @@ public class SunkenSubmarineFeature extends TemplateFeature<SunkenSubmarineFeatu
         int x = chunkPos.getMinBlockX() + random.nextInt(16);
         int z = chunkPos.getMinBlockZ() + random.nextInt(16);
         BlockPos floor = new BlockPos(x, chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 15, z & 15) + 1, z);
-        return isOpen(level.getBlockState(floor)) && Zone.ofSurface(level.getBiome(floor)) == Zone.REEF ? floor : null;
+        return isOpen(level.getBlockState(floor)) && Zone.ofSurface(WorldGenBiomes.at(level, floor)) == Zone.REEF
+                ? floor
+                : null;
     }
 }

@@ -208,7 +208,7 @@ public final class ReefLayers {
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()))
                 || pos.getY() >= level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, pos.getX(), pos.getZ())
-                || !isReef(level.getBiome(pos))) return false;
+                || !isReef(WorldGenBiomes.at(level, pos))) return false;
         for (Direction direction : Direction.values()) {
             BlockPos next = pos.relative(direction);
             if (level.hasChunk(SectionPos.blockToSectionCoord(next.getX()), SectionPos.blockToSectionCoord(next.getZ()))

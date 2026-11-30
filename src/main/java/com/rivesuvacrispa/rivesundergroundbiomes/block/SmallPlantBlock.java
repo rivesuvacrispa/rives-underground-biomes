@@ -1,5 +1,6 @@
 package com.rivesuvacrispa.rivesundergroundbiomes.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -12,13 +13,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.function.BiPredicate;
 
 public class SmallPlantBlock extends BushBlock {
-    private final VoxelShape shape;
-    private final BiPredicate<BlockState, BlockGetter> ground;
+    protected final VoxelShape shape;
+    protected final BiPredicate<BlockState, BlockGetter> ground;
 
     public SmallPlantBlock(Properties properties, VoxelShape shape, BiPredicate<BlockState, BlockGetter> ground) {
         super(properties);
         this.shape = shape;
         this.ground = ground;
+    }
+
+    @Override
+    protected MapCodec<? extends SmallPlantBlock> codec() {
+        return simpleCodec(properties -> new SmallPlantBlock(properties, shape, ground));
     }
 
     @Override

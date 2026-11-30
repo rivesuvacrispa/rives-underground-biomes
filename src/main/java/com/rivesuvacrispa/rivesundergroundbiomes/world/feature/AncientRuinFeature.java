@@ -4,10 +4,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.rivesuvacrispa.rivesundergroundbiomes.RivesUndergroundBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.BiomeChestBlockEntity;
+import com.rivesuvacrispa.rivesundergroundbiomes.world.WorldGenBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.Zone;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -22,31 +25,39 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.List;
 
 public class AncientRuinFeature extends TemplateFeature<AncientRuinFeature.Config> {
     public record Config(
             List<ResourceLocation> templates,
-            ResourceLocation chests,
-            ResourceLocation hiddenChests,
+            ResourceKey<LootTable> chests,
+            ResourceKey<LootTable> hiddenChests,
             boolean buried, // should this be sealed in rock or stand on the cave floor
             int spacingChunks)
             implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                         ResourceLocation.CODEC.listOf().fieldOf("templates").forGetter(Config::templates),
-                        ResourceLocation.CODEC.fieldOf("chests").forGetter(Config::chests),
-                        ResourceLocation.CODEC.fieldOf("hidden_chests").forGetter(Config::hiddenChests),
+                        ResourceKey.codec(Registries.LOOT_TABLE)
+                                .fieldOf("chests")
+                                .forGetter(Config::chests),
+                        ResourceKey.codec(Registries.LOOT_TABLE)
+                                .fieldOf("hidden_chests")
+                                .forGetter(Config::hiddenChests),
                         Codec.BOOL.fieldOf("buried").forGetter(Config::buried),
                         Codec.intRange(0, 16).fieldOf("spacing").forGetter(Config::spacingChunks))
                 .apply(instance, Config::new));
     }
 
-    public static final ResourceLocation LIBRARY = RivesUndergroundBiomes.id("chests/ancient_library");
-    public static final ResourceLocation LIBRARY_HIDDEN = RivesUndergroundBiomes.id("chests/ancient_library_hidden");
-    public static final ResourceLocation OBSERVATORY = RivesUndergroundBiomes.id("chests/ancient_observatory");
-    public static final ResourceLocation OBSERVATORY_HIDDEN =
-            RivesUndergroundBiomes.id("chests/ancient_observatory_hidden");
+    public static final ResourceKey<LootTable> LIBRARY =
+            ResourceKey.create(Registries.LOOT_TABLE, RivesUndergroundBiomes.id("chests/ancient_library"));
+    public static final ResourceKey<LootTable> LIBRARY_HIDDEN =
+            ResourceKey.create(Registries.LOOT_TABLE, RivesUndergroundBiomes.id("chests/ancient_library_hidden"));
+    public static final ResourceKey<LootTable> OBSERVATORY =
+            ResourceKey.create(Registries.LOOT_TABLE, RivesUndergroundBiomes.id("chests/ancient_observatory"));
+    public static final ResourceKey<LootTable> OBSERVATORY_HIDDEN =
+            ResourceKey.create(Registries.LOOT_TABLE, RivesUndergroundBiomes.id("chests/ancient_observatory_hidden"));
 
     private static final int TRIES = 48;
     // the trying chunk looks for a spot this far into its neighbors too
@@ -131,7 +142,7 @@ public class AncientRuinFeature extends TemplateFeature<AncientRuinFeature.Confi
         for (int x : new int[] {box.minX(), box.maxX()}) {
             for (int y : new int[] {box.minY(), box.maxY()}) {
                 for (int z : new int[] {box.minZ(), box.maxZ()}) {
-                    if (!Zone.DESERT.isBiome(level.getBiome(new BlockPos(x, y, z)))) return false;
+                    if (!Zone.DESERT.isBiome(WorldGenBiomes.at(level, new BlockPos(x, y, z)))) return false;
                 }
             }
         }

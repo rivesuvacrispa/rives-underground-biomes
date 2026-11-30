@@ -47,9 +47,8 @@ public class RivesUndergroundBiomesClient implements ClientModInitializer {
         ModBlocks.prismarineBuds().forEach(block -> BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout()));
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.PRISMARINE_CRYSTAL_ORE, RenderType.cutoutMipped());
         ModelLoadingPlugin.register(plugin -> plugin.modifyModelAfterBake().register((model, context) -> {
-            boolean ore = context.id() instanceof ModelResourceLocation id
-                    && id.getNamespace().equals(PRISMARINE_CRYSTAL_ORE.getNamespace())
-                    && id.getPath().equals(PRISMARINE_CRYSTAL_ORE.getPath());
+            ModelResourceLocation id = context.topLevelId();
+            boolean ore = id != null && id.id().equals(PRISMARINE_CRYSTAL_ORE);
             return ore && RendererAccess.INSTANCE.hasRenderer()
                     ? new GlowLayerModel(model, PRISMARINE_CRYSTAL_GLOW, RendererAccess.INSTANCE.getRenderer())
                     : model;

@@ -1,6 +1,7 @@
 package com.rivesuvacrispa.rivesundergroundbiomes.world.feature;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.rivesuvacrispa.rivesundergroundbiomes.ModBlocks;
 import com.rivesuvacrispa.rivesundergroundbiomes.ModFeatures;
@@ -20,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 // and turns other blocks like stairs and slabs into water
 // so they dont turn into solid blocks
 public class RuinProcessor extends StructureProcessor {
-    public static final Codec<RuinProcessor> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final MapCodec<RuinProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Codec.floatRange(0, 1).fieldOf("decay").forGetter(processor -> processor.decay),
                     Codec.floatRange(0, 1).fieldOf("prismarine").forGetter(processor -> processor.prismarine))
             .apply(instance, RuinProcessor::new));

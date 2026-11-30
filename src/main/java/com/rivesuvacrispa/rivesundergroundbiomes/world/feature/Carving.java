@@ -2,15 +2,14 @@ package com.rivesuvacrispa.rivesundergroundbiomes.world.feature;
 
 import com.rivesuvacrispa.rivesundergroundbiomes.ModBlocks;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.Conversions;
+import com.rivesuvacrispa.rivesundergroundbiomes.world.WorldGenBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.Zone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -19,10 +18,9 @@ import net.minecraft.world.level.block.KelpBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.TallSeagrassBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -35,10 +33,7 @@ final class Carving {
     static void fillWithBees(WorldGenLevel level, BlockPos pos, int count, RandomSource random) {
         if (!(level.getBlockEntity(pos) instanceof BeehiveBlockEntity hive)) return;
         for (int i = 0; i < count; i++) {
-            CompoundTag bee = new CompoundTag();
-            bee.putString(
-                    "id", BuiltInRegistries.ENTITY_TYPE.getKey(EntityType.BEE).toString());
-            hive.storeBee(bee, random.nextInt(599), false);
+            hive.storeBee(BeehiveBlockEntity.Occupant.create(random.nextInt(599)));
         }
     }
 
@@ -64,7 +59,7 @@ final class Carving {
     }
 
     static void setWater(WorldGenLevel level, BlockPos pos) {
-        boolean converted = level.getChunk(pos).getStatus().isOrAfter(ChunkStatus.FEATURES);
+        boolean converted = level.getChunk(pos).getPersistedStatus().isOrAfter(ChunkStatus.FEATURES);
         set(level, pos, converted ? Blocks.WATER.defaultBlockState() : Conversions.WATER_MARKER);
     }
 
@@ -117,7 +112,7 @@ final class Carving {
                         .defaultBlockState()
                         .setValue(ChestBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
                         .setValue(ChestBlock.WATERLOGGED, true));
-        RandomizableContainerBlockEntity.setLootTable(level, random, pos, BuiltInLootTables.BURIED_TREASURE);
+        RandomizableContainer.setBlockEntityLootTable(level, random, pos, BuiltInLootTables.BURIED_TREASURE);
     }
 
     static int findCave(WorldGenLevel level, int x, int z, int top, int bottom, Zone zone) {
@@ -127,7 +122,7 @@ final class Carving {
             pos.set(x, y, z);
             if (!level.getBlockState(pos).isAir()
                     || !level.getBlockState(pos.below()).isAir()) continue;
-            if (zone.isBiome(level.getBiome(pos))) return y;
+            if (zone.isBiome(WorldGenBiomes.at(level, pos))) return y;
         }
         return Integer.MIN_VALUE;
     }

@@ -5,10 +5,10 @@ import com.rivesuvacrispa.rivesundergroundbiomes.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -80,7 +80,7 @@ public class SpiderNestFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos chest = floor.relative(side);
         if (Carving.canOverwrite(level.getBlockState(chest)) && !level.isEmptyBlock(chest.below())) {
             Carving.set(level, chest, ModBlocks.SPIDER_CHEST.defaultBlockState().setValue(ChestBlock.FACING, side));
-            RandomizableContainerBlockEntity.setLootTable(level, random, chest, BuiltInLootTables.ABANDONED_MINESHAFT);
+            RandomizableContainer.setBlockEntityLootTable(level, random, chest, BuiltInLootTables.ABANDONED_MINESHAFT);
         }
     }
 

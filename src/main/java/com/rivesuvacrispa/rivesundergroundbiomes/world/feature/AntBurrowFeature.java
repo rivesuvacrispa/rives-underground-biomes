@@ -1,5 +1,6 @@
 package com.rivesuvacrispa.rivesundergroundbiomes.world.feature;
 
+import com.rivesuvacrispa.rivesundergroundbiomes.world.WorldGenBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.Zone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +32,7 @@ public class AntBurrowFeature extends Feature<NoneFeatureConfiguration> {
         int cx = chunk.getMiddleBlockX();
         int cz = chunk.getMiddleBlockZ();
         int surface = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, cx, cz) - 1;
-        if (Zone.ofSurface(level.getBiome(new BlockPos(cx, surface, cz))) != Zone.DESERT) return false;
+        if (Zone.ofSurface(WorldGenBiomes.at(level, new BlockPos(cx, surface, cz))) != Zone.DESERT) return false;
         int cave = Carving.findCave(level, cx, cz, surface - MIN_DEPTH, surface - MAX_DEPTH, Zone.DESERT);
         if (cave == Integer.MIN_VALUE) return false;
         return dig(level, context.random(), cx, cz, cave);
