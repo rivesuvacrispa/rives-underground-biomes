@@ -243,7 +243,7 @@
     </tr>
     <tr>
         <td align="right" width="19%">1.20.1</td>
-        <td align="center" width="27%">TODO</td>
+        <td align="center" width="27%">1.7.0-alpha</td>
         <td align="center" width="23.4019%">TODO</td>
         <td align="center" width="24.5981%">1.7.0-alpha</td>
     </tr>

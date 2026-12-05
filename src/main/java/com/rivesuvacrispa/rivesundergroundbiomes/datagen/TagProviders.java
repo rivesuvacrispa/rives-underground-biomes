@@ -2,17 +2,21 @@ package com.rivesuvacrispa.rivesundergroundbiomes.datagen;
 
 import com.rivesuvacrispa.rivesundergroundbiomes.ModBlocks;
 import com.rivesuvacrispa.rivesundergroundbiomes.ModEntities;
+import com.rivesuvacrispa.rivesundergroundbiomes.RivesUndergroundBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.Host;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.ModBlockTags;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.OreKind;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.ModBiomeTags;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.ModStructureTags;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.Zone;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.EntityTypeTagsProvider;
+import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
+import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
@@ -24,32 +28,35 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraftforge.common.data.BlockTagsProvider;
+import net.minecraftforge.common.data.ExistingFileHelper;
 
 import java.util.concurrent.CompletableFuture;
 
 public final class TagProviders {
     static <T> TagKey<T> c(ResourceKey<? extends Registry<T>> registry, String path) {
-        return TagKey.create(registry, new ResourceLocation("c", path));
+        return TagKey.create(registry, ResourceLocation.fromNamespaceAndPath("c", path));
     }
 
     static <T> TagKey<T> forge(ResourceKey<? extends Registry<T>> registry, String path) {
-        return TagKey.create(registry, new ResourceLocation("forge", path));
+        return TagKey.create(registry, ResourceLocation.fromNamespaceAndPath("forge", path));
     }
 
-    public static class Blocks extends FabricTagProvider.BlockTagProvider {
-        public Blocks(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
+    public static class Blocks extends BlockTagsProvider {
+        public Blocks(
+                PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper files) {
+            super(output, registries, RivesUndergroundBiomes.MOD_ID, files);
         }
 
         @Override
         protected void addTags(HolderLookup.Provider registries) {
-            FabricTagBuilder pickaxe = getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE);
-            FabricTagBuilder shovel = getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_SHOVEL);
-            FabricTagBuilder ores = getOrCreateTagBuilder(c(Registries.BLOCK, "ores"));
+            IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block> pickaxe = tag(BlockTags.MINEABLE_WITH_PICKAXE);
+            IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block> shovel = tag(BlockTags.MINEABLE_WITH_SHOVEL);
+            IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block> ores = tag(c(Registries.BLOCK, "ores"));
             // hosts count as base stone for moss, sculk and dripstone checks
             ModBlocks.newHosts().forEach(host -> {
                 pickaxe.add(host);
-                getOrCreateTagBuilder(BlockTags.BASE_STONE_OVERWORLD).add(host);
+                tag(BlockTags.BASE_STONE_OVERWORLD).add(host);
             });
             for (Host host : Host.VALUES) {
                 for (OreKind kind : OreKind.VALUES) {
@@ -58,11 +65,9 @@ public final class TagProviders {
                     // tool tiers and Fortune work the same with a shovel
                     (host == Host.MUD ? shovel : pickaxe).add(ore);
                     ores.add(ore);
-                    getOrCreateTagBuilder(kind.blockTag).add(ore);
-                    getOrCreateTagBuilder(c(Registries.BLOCK, kind.id + "_ores"))
-                            .add(ore);
-                    if (kind.toolTier != null)
-                        getOrCreateTagBuilder(kind.toolTier).add(ore);
+                    tag(kind.blockTag).add(ore);
+                    tag(c(Registries.BLOCK, kind.id + "_ores")).add(ore);
+                    if (kind.toolTier != null) tag(kind.toolTier).add(ore);
                 }
             }
             pickaxe.add(ModBlocks.ICICLE, ModBlocks.POINTED_SANDSTONE);
@@ -74,29 +79,28 @@ public final class TagProviders {
             pickaxe.add(ModBlocks.BUDDING_PRISMARINE, ModBlocks.PRISMARINE_CRYSTAL_ORE);
             ModBlocks.prismarineBuds().forEach(pickaxe::add);
             ores.add(ModBlocks.PRISMARINE_CRYSTAL_ORE);
-            getOrCreateTagBuilder(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.PRISMARINE_CRYSTAL_ORE);
-            getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.JUNGLE_CHEST, ModBlocks.SPIDER_CHEST);
+            tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.PRISMARINE_CRYSTAL_ORE);
+            tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.JUNGLE_CHEST, ModBlocks.SPIDER_CHEST);
             ModBlocks.chests().forEach(chest -> {
-                getOrCreateTagBuilder(BlockTags.FEATURES_CANNOT_REPLACE).add(chest);
-                getOrCreateTagBuilder(BlockTags.GUARDED_BY_PIGLINS).add(chest);
+                tag(BlockTags.FEATURES_CANNOT_REPLACE).add(chest);
+                tag(BlockTags.GUARDED_BY_PIGLINS).add(chest);
             });
-            getOrCreateTagBuilder(BlockTags.STONE_BRICKS).add(ModBlocks.PERMAFROST_BRICKS);
-            getOrCreateTagBuilder(BlockTags.STAIRS).add(ModBlocks.PERMAFROST_BRICK_STAIRS);
-            getOrCreateTagBuilder(BlockTags.SLABS).add(ModBlocks.PERMAFROST_BRICK_SLAB);
-            getOrCreateTagBuilder(BlockTags.WALLS).add(ModBlocks.PERMAFROST_BRICK_WALL);
-            getOrCreateTagBuilder(BlockTags.STONE_BRICKS)
-                    .add(ModBlocks.PEARLSTONE_BRICKS, ModBlocks.CHISELED_PEARLSTONE);
-            getOrCreateTagBuilder(BlockTags.STAIRS).add(ModBlocks.PEARLSTONE_BRICK_STAIRS);
-            getOrCreateTagBuilder(BlockTags.SLABS).add(ModBlocks.PEARLSTONE_BRICK_SLAB);
-            getOrCreateTagBuilder(BlockTags.WALLS).add(ModBlocks.PEARLSTONE_BRICK_WALL);
-            getOrCreateTagBuilder(BlockTags.STAIRS).add(ModBlocks.SMOOTH_PEARLSTONE_STAIRS);
-            getOrCreateTagBuilder(BlockTags.SLABS).add(ModBlocks.SMOOTH_PEARLSTONE_SLAB);
-            getOrCreateTagBuilder(BlockTags.WALLS).add(ModBlocks.SMOOTH_PEARLSTONE_WALL);
-            FabricTagBuilder bare =
-                    getOrCreateTagBuilder(ModBlockTags.REEF_BARE).forceAddTag(BlockTags.BASE_STONE_OVERWORLD);
-            for (OreKind kind : OreKind.VALUES) bare.forceAddTag(kind.blockTag);
+            tag(BlockTags.STONE_BRICKS).add(ModBlocks.PERMAFROST_BRICKS);
+            tag(BlockTags.STAIRS).add(ModBlocks.PERMAFROST_BRICK_STAIRS);
+            tag(BlockTags.SLABS).add(ModBlocks.PERMAFROST_BRICK_SLAB);
+            tag(BlockTags.WALLS).add(ModBlocks.PERMAFROST_BRICK_WALL);
+            tag(BlockTags.STONE_BRICKS).add(ModBlocks.PEARLSTONE_BRICKS, ModBlocks.CHISELED_PEARLSTONE);
+            tag(BlockTags.STAIRS).add(ModBlocks.PEARLSTONE_BRICK_STAIRS);
+            tag(BlockTags.SLABS).add(ModBlocks.PEARLSTONE_BRICK_SLAB);
+            tag(BlockTags.WALLS).add(ModBlocks.PEARLSTONE_BRICK_WALL);
+            tag(BlockTags.STAIRS).add(ModBlocks.SMOOTH_PEARLSTONE_STAIRS);
+            tag(BlockTags.SLABS).add(ModBlocks.SMOOTH_PEARLSTONE_SLAB);
+            tag(BlockTags.WALLS).add(ModBlocks.SMOOTH_PEARLSTONE_WALL);
+            IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block> bare =
+                    tag(ModBlockTags.REEF_BARE).addTag(BlockTags.BASE_STONE_OVERWORLD);
+            for (OreKind kind : OreKind.VALUES) bare.addTag(kind.blockTag);
             bare.add(ModBlocks.PRISMARINE_CRYSTAL_ORE);
-            FabricTagBuilder structure = getOrCreateTagBuilder(ModBlockTags.REEF_STRUCTURE)
+            IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block> structure = tag(ModBlockTags.REEF_STRUCTURE)
                     .add(ModBlocks.PRISMARINE_CHEST)
                     .add(
                             net.minecraft.world.level.block.Blocks.COPPER_BLOCK,
@@ -153,20 +157,20 @@ public final class TagProviders {
                     .add(ModBlocks.BUDDING_PRISMARINE);
             ModBlocks.prismarineBuds().forEach(structure::add);
             ModBlocks.pearlstoneBricks().forEach(structure::add);
-            FabricTagBuilder masonry = getOrCreateTagBuilder(ModBlockTags.PEARLSTONE_MASONRY);
+            IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block> masonry = tag(ModBlockTags.PEARLSTONE_MASONRY);
             ModBlocks.pearlstoneBricks().forEach(masonry::add);
-            getOrCreateTagBuilder(BlockTags.ICE).add(ModBlocks.THIN_ICE);
+            tag(BlockTags.ICE).add(ModBlocks.THIN_ICE);
             shovel.add(ModBlocks.PEARL_SAND);
-            getOrCreateTagBuilder(BlockTags.SAND).add(ModBlocks.PEARL_SAND);
-            getOrCreateTagBuilder(ModBlockTags.ROOT_PIERCEABLE)
-                    .forceAddTag(BlockTags.BASE_STONE_OVERWORLD)
-                    .forceAddTag(BlockTags.DIRT)
+            tag(BlockTags.SAND).add(ModBlocks.PEARL_SAND);
+            tag(ModBlockTags.ROOT_PIERCEABLE)
+                    .addTag(BlockTags.BASE_STONE_OVERWORLD)
+                    .addTag(BlockTags.DIRT)
                     .add(net.minecraft.world.level.block.Blocks.GRAVEL, net.minecraft.world.level.block.Blocks.CLAY);
-            FabricTagBuilder speleothems = getOrCreateTagBuilder(ModBlockTags.SPELEOTHEMS)
-                    .add(net.minecraft.world.level.block.Blocks.POINTED_DRIPSTONE);
+            IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block> speleothems =
+                    tag(ModBlockTags.SPELEOTHEMS).add(net.minecraft.world.level.block.Blocks.POINTED_DRIPSTONE);
             ModBlocks.speleothems().forEach(speleothems::add);
-            getOrCreateTagBuilder(ModBlockTags.ANTHILL_PLACEABLE)
-                    .forceAddTag(BlockTags.SAND)
+            tag(ModBlockTags.ANTHILL_PLACEABLE)
+                    .addTag(BlockTags.SAND)
                     .add(
                             net.minecraft.world.level.block.Blocks.SANDSTONE,
                             net.minecraft.world.level.block.Blocks.RED_SANDSTONE,
@@ -174,9 +178,13 @@ public final class TagProviders {
         }
     }
 
-    public static class Items extends FabricTagProvider.ItemTagProvider {
-        public Items(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries, Blocks blockTags) {
-            super(output, registries, blockTags);
+    public static class Items extends ItemTagsProvider {
+        public Items(
+                PackOutput output,
+                CompletableFuture<HolderLookup.Provider> registries,
+                CompletableFuture<TagLookup<Block>> blockTags,
+                ExistingFileHelper files) {
+            super(output, registries, blockTags, RivesUndergroundBiomes.MOD_ID, files);
         }
 
         @Override
@@ -192,44 +200,46 @@ public final class TagProviders {
             copy(BlockTags.WALLS, ItemTags.WALLS);
             // hosts count as cobblestone for stone tools and furnaces like cobbled deepslate
             ModBlocks.newHosts().forEach(host -> {
-                getOrCreateTagBuilder(ItemTags.STONE_TOOL_MATERIALS).add(host.asItem());
-                getOrCreateTagBuilder(ItemTags.STONE_CRAFTING_MATERIALS).add(host.asItem());
+                tag(ItemTags.STONE_TOOL_MATERIALS).add(host.asItem());
+                tag(ItemTags.STONE_CRAFTING_MATERIALS).add(host.asItem());
             });
         }
     }
 
-    public static class EntityTypes extends FabricTagProvider.EntityTypeTagProvider {
-        public EntityTypes(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
+    public static class EntityTypes extends EntityTypeTagsProvider {
+        public EntityTypes(
+                PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper files) {
+            super(output, registries, RivesUndergroundBiomes.MOD_ID, files);
         }
 
         @Override
         protected void addTags(HolderLookup.Provider registries) {
-            getOrCreateTagBuilder(EntityTypeTags.SKELETONS).add(ModEntities.MUMMY_SKELETON);
-            getOrCreateTagBuilder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(ModEntities.FROZEN);
-            getOrCreateTagBuilder(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(ModEntities.FROZEN);
+            tag(EntityTypeTags.SKELETONS).add(ModEntities.MUMMY_SKELETON);
+            tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(ModEntities.FROZEN);
+            tag(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(ModEntities.FROZEN);
         }
     }
 
-    public static class Biomes extends FabricTagProvider<Biome> {
-        public Biomes(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, Registries.BIOME, registries);
+    public static class Biomes extends TagsProvider<Biome> {
+        public Biomes(
+                PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper files) {
+            super(output, Registries.BIOME, registries, RivesUndergroundBiomes.MOD_ID, files);
         }
 
         @Override
         protected void addTags(HolderLookup.Provider registries) {
-            getOrCreateTagBuilder(Zone.DESERT.surfaceTag)
+            tag(Zone.DESERT.surfaceTag)
                     .add(net.minecraft.world.level.biome.Biomes.DESERT)
                     .addOptionalTag(c(Registries.BIOME, "desert"))
                     .addOptionalTag(c(Registries.BIOME, "is_desert"))
                     .addOptionalTag(forge(Registries.BIOME, "is_desert"));
-            getOrCreateTagBuilder(Zone.JUNGLE.surfaceTag)
-                    .forceAddTag(BiomeTags.IS_JUNGLE)
+            tag(Zone.JUNGLE.surfaceTag)
+                    .addTag(BiomeTags.IS_JUNGLE)
                     .addOptionalTag(c(Registries.BIOME, "jungle"))
                     .addOptionalTag(c(Registries.BIOME, "is_jungle"))
-                    .addOptionalTag(new ResourceLocation("natures_spirit", "is_tropical_woods"))
-                    .addOptional(new ResourceLocation("regions_unexplored", "bamboo_forest"));
-            getOrCreateTagBuilder(Zone.ICE.surfaceTag)
+                    .addOptionalTag(ResourceLocation.fromNamespaceAndPath("natures_spirit", "is_tropical_woods"))
+                    .addOptional(ResourceLocation.fromNamespaceAndPath("regions_unexplored", "bamboo_forest"));
+            tag(Zone.ICE.surfaceTag)
                     .add(
                             net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS,
                             net.minecraft.world.level.biome.Biomes.ICE_SPIKES,
@@ -247,64 +257,61 @@ public final class TagProviders {
                     .addOptionalTag(c(Registries.BIOME, "is_snowy"))
                     .addOptionalTag(c(Registries.BIOME, "is_icy"))
                     .addOptionalTag(forge(Registries.BIOME, "is_snowy"))
-                    .addOptional(new ResourceLocation("biomeswevegone", "frosted_taiga"))
-                    .addOptional(new ResourceLocation("biomeswevegone", "frosted_coniferous_forest"))
-                    .addOptional(new ResourceLocation("natures_spirit", "snowy_redwood_forest"));
-            getOrCreateTagBuilder(Zone.REEF.surfaceTag).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
-            getOrCreateTagBuilder(ModBiomeTags.NO_UNDERGROUND_ZONE)
-                    .addOptional(new ResourceLocation("natures_spirit", "snowcapped_red_peaks"))
+                    .addOptional(ResourceLocation.fromNamespaceAndPath("biomeswevegone", "frosted_taiga"))
+                    .addOptional(ResourceLocation.fromNamespaceAndPath("biomeswevegone", "frosted_coniferous_forest"))
+                    .addOptional(ResourceLocation.fromNamespaceAndPath("natures_spirit", "snowy_redwood_forest"));
+            tag(Zone.REEF.surfaceTag).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+            tag(ModBiomeTags.NO_UNDERGROUND_ZONE)
+                    .addOptional(ResourceLocation.fromNamespaceAndPath("natures_spirit", "snowcapped_red_peaks"))
                     .addOptionalTag(c(Registries.BIOME, "caves"))
                     .addOptionalTag(forge(Registries.BIOME, "is_underground"));
 
-            getOrCreateTagBuilder(ModBiomeTags.REPLACEABLE_CAVES)
+            tag(ModBiomeTags.REPLACEABLE_CAVES)
                     .add(
                             net.minecraft.world.level.biome.Biomes.LUSH_CAVES,
                             net.minecraft.world.level.biome.Biomes.DRIPSTONE_CAVES)
                     .addTag(ModBiomeTags.TERRALITH_CAVES)
                     .addTag(ModBiomeTags.YUNGS_CAVES);
-            FabricTagBuilder terralith = getOrCreateTagBuilder(ModBiomeTags.TERRALITH_CAVES);
+            TagsProvider.TagAppender<Biome> terralith = tag(ModBiomeTags.TERRALITH_CAVES);
             for (String cave : new String[] {
                 "andesite_caves", "deep_caves", "diorite_caves", "frostfire_caves", "fungal_caves",
                 "granite_caves", "infested_caves", "mantle_caves", "thermal_caves", "tuff_caves"
             }) {
-                terralith.addOptional(new ResourceLocation("terralith", "cave/" + cave));
+                terralith.addOptional(ResourceLocation.fromNamespaceAndPath("terralith", "cave/" + cave));
             }
-            getOrCreateTagBuilder(ModBiomeTags.YUNGS_CAVES)
-                    .addOptional(new ResourceLocation("yungscavebiomes", "lost_caves"))
-                    .addOptional(new ResourceLocation("yungscavebiomes", "frosted_caves"));
-            getOrCreateTagBuilder(ModBiomeTags.INHERITS_NEIGHBOURS)
-                    .forceAddTag(BiomeTags.IS_RIVER)
-                    .forceAddTag(BiomeTags.IS_BEACH);
+            tag(ModBiomeTags.YUNGS_CAVES)
+                    .addOptional(ResourceLocation.fromNamespaceAndPath("yungscavebiomes", "lost_caves"))
+                    .addOptional(ResourceLocation.fromNamespaceAndPath("yungscavebiomes", "frosted_caves"));
+            tag(ModBiomeTags.INHERITS_NEIGHBOURS).addTag(BiomeTags.IS_RIVER).addTag(BiomeTags.IS_BEACH);
 
             for (Zone zone : Zone.VALUES) {
-                getOrCreateTagBuilder(BiomeTags.IS_OVERWORLD).add(zone.biome);
-                getOrCreateTagBuilder(c(Registries.BIOME, "caves")).add(zone.biome);
-                if (zone != Zone.REEF)
-                    getOrCreateTagBuilder(BiomeTags.HAS_MINESHAFT).add(zone.biome);
+                tag(BiomeTags.IS_OVERWORLD).add(zone.biome);
+                tag(c(Registries.BIOME, "caves")).add(zone.biome);
+                if (zone != Zone.REEF) tag(BiomeTags.HAS_MINESHAFT).add(zone.biome);
             }
-            getOrCreateTagBuilder(BiomeTags.PLAYS_UNDERWATER_MUSIC).add(Zone.REEF.biome);
-            getOrCreateTagBuilder(BiomeTags.SNOW_GOLEM_MELTS).add(Zone.DESERT.biome);
-            getOrCreateTagBuilder(c(Registries.BIOME, "climate_hot")).add(Zone.DESERT.biome, Zone.JUNGLE.biome);
-            getOrCreateTagBuilder(c(Registries.BIOME, "climate_dry")).add(Zone.DESERT.biome);
-            getOrCreateTagBuilder(c(Registries.BIOME, "climate_wet")).add(Zone.JUNGLE.biome);
-            getOrCreateTagBuilder(c(Registries.BIOME, "climate_cold")).add(Zone.ICE.biome);
-            getOrCreateTagBuilder(TagKey.create(
-                            Registries.BIOME, new ResourceLocation("stoneholm", "has_structure/underground_village")))
+            tag(BiomeTags.PLAYS_UNDERWATER_MUSIC).add(Zone.REEF.biome);
+            tag(BiomeTags.SNOW_GOLEM_MELTS).add(Zone.DESERT.biome);
+            tag(c(Registries.BIOME, "climate_hot")).add(Zone.DESERT.biome, Zone.JUNGLE.biome);
+            tag(c(Registries.BIOME, "climate_dry")).add(Zone.DESERT.biome);
+            tag(c(Registries.BIOME, "climate_wet")).add(Zone.JUNGLE.biome);
+            tag(c(Registries.BIOME, "climate_cold")).add(Zone.ICE.biome);
+            tag(TagKey.create(
+                            Registries.BIOME,
+                            ResourceLocation.fromNamespaceAndPath("stoneholm", "has_structure/underground_village")))
                     .add(Zone.JUNGLE.biome, Zone.ICE.biome);
         }
     }
 
-    public static class Structures extends FabricTagProvider<Structure> {
-        public Structures(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, Registries.STRUCTURE, registries);
+    public static class Structures extends TagsProvider<Structure> {
+        public Structures(
+                PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper files) {
+            super(output, Registries.STRUCTURE, registries, RivesUndergroundBiomes.MOD_ID, files);
         }
 
         @Override
         protected void addTags(HolderLookup.Provider registries) {
-            getOrCreateTagBuilder(ModStructureTags.REEF_AVOIDS)
-                    .add(BuiltinStructures.STRONGHOLD, BuiltinStructures.ANCIENT_CITY);
-            getOrCreateTagBuilder(ModStructureTags.NOT_IN_REEF)
-                    .add(BuiltinStructures.MINESHAFT, BuiltinStructures.MINESHAFT_MESA);
+            tag(ModStructureTags.REEF_AVOIDS).add(BuiltinStructures.STRONGHOLD, BuiltinStructures.ANCIENT_CITY);
+            tag(ModStructureTags.NOT_IN_REEF).add(BuiltinStructures.MINESHAFT, BuiltinStructures.MINESHAFT_MESA);
         }
     }
 

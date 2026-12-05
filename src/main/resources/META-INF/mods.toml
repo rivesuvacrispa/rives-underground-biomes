@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "${forge_version_range}"
+license = "All-Rights-Reserved"
+
+[[mods]]
+modId = "rives_underground_biomes"
+version = "${mod_version}"
+displayName = "Rives Underground Biomes"
+authors = "RivesUvaCrispa"
+description = '''Extends jungle, desert and cold biomes all the way down to bedrock'''
+
+[[dependencies.rives_underground_biomes]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.rives_underground_biomes]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.rives_underground_biomes]]
+modId = "create"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

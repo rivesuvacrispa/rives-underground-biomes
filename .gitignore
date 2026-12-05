@@ -73,9 +73,12 @@ $RECYCLE.BIN/
 *.nar
 *.hprof
 generated/
-!src/generated/
-!src/generated/resources/
-!src/generated/resources/**
+src/generated/
+src/generated/resources/
+src/generated/resources/**
+src/main/generated-*/
+src/main/generated-*/resources/
+src/main/generated-*/resources/**
 *.tmp
 *.temp
 *.swp

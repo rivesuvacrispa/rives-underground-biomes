@@ -6,7 +6,6 @@ import com.rivesuvacrispa.rivesundergroundbiomes.ModBlocks;
 import com.rivesuvacrispa.rivesundergroundbiomes.RivesUndergroundBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.Host;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.OreKind;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -24,7 +23,7 @@ public class CreateCrushingProvider implements DataProvider {
 
     private final PackOutput.PathProvider paths;
 
-    public CreateCrushingProvider(FabricDataOutput output) {
+    public CreateCrushingProvider(PackOutput output) {
         this.paths = output.createPathProvider(PackOutput.Target.DATA_PACK, "recipes");
     }
 
@@ -71,12 +70,10 @@ public class CreateCrushingProvider implements DataProvider {
         JsonObject recipe = new JsonObject();
         JsonArray conditions = new JsonArray();
         JsonObject createLoaded = new JsonObject();
-        createLoaded.addProperty("condition", "fabric:all_mods_loaded");
-        JsonArray mods = new JsonArray();
-        mods.add("create");
-        createLoaded.add("values", mods);
+        createLoaded.addProperty("type", "forge:mod_loaded");
+        createLoaded.addProperty("modid", "create");
         conditions.add(createLoaded);
-        recipe.add("fabric:load_conditions", conditions);
+        recipe.add("conditions", conditions);
         recipe.addProperty("type", "create:crushing");
         JsonArray ingredients = new JsonArray();
         JsonObject ingredient = new JsonObject();

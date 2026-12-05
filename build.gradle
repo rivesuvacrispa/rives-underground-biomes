@@ -1,5 +1,9 @@
 plugins {
-    id 'fabric-loom' version '1.7.4'
+    id 'java'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[7.0,8)'
+    id 'net.minecraftforge.renamer' version '1.1.8'
+    id 'net.minecraftforge.jarjar' version '0.2.3'
     id 'com.diffplug.spotless' version '8.11.0'
 }
 
@@ -10,45 +14,105 @@ base {
     archivesName = project.archives_base_name
 }
 
-repositories {
-    maven { url = 'https://maven.fabricmc.net/' }
-    maven { url = 'https://maven.blamejared.com/' }
-    maven { url = 'https://maven.minecraftforge.net/' }
-    maven { url = 'https://api.modrinth.com/maven' }
-}
+def modId = 'rives_underground_biomes'
+def runDirectory = layout.projectDirectory.dir("run-forge-${project.minecraft_version}")
+def generatedResources = layout.projectDirectory.dir('src/generated/resources')
 
-configurations {
-    devMods { transitive = false }
-}
+sourceSets.main.resources.srcDir generatedResources
 
-fabricApi {
-    configureDataGeneration()
-}
+minecraft {
+    mappings channel: 'official', version: project.minecraft_version
+    accessTransformer = true
 
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    modLocalRuntime "mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_runtime_version}"
-    modCompileOnly "com.github.glitchfiend:TerraBlender-fabric:${project.minecraft_version}-${project.terrablender_version}"
-    devMods "maven.modrinth:worldedit:${project.worldedit_runtime_version}"
-}
-
-tasks.register('copyDevMods', Copy) {
-    from configurations.devMods
-    into 'run/mods'
-}
-['runClient', 'runServer', 'ideaSyncTask'].each { tasks.named(it) { dependsOn 'copyDevMods' } }
-
-processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') {
-        expand 'version': project.version
+    runs {
+        configureEach {
+            workingDir = runDirectory
+        }
+        register('client')
+        register('server') {
+            args '--nogui'
+        }
+        register('gameTestServer') {
+            systemProperty 'forge.enabledGameTestNamespaces', modId
+        }
+        register('data') {
+            args '--mod', modId, '--all',
+                    '--output', generatedResources.asFile.absolutePath,
+                    '--existing', layout.projectDirectory.dir('src/main/resources').asFile.absolutePath
+        }
     }
 }
 
+['Client', 'Server'].each { side ->
+    tasks.register("runForge${side}") {
+        group = 'forgegradle runs'
+        description = "Runs the Forge ${project.minecraft_version} ${side.toLowerCase()}."
+        dependsOn "run${side}"
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+    maven { url = 'https://maven.blamejared.com/' }
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+
+jarJar.register()
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
+
+    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+    compileOnly annotationProcessor("io.github.llamalad7:mixinextras-common:${project.mixinextras_version}")
+    implementation jarJar("io.github.llamalad7:mixinextras-forge:${project.mixinextras_version}")
+
+    compileOnly "com.github.glitchfiend:TerraBlender-forge:${project.minecraft_version}-${project.terrablender_version}"
+    runtimeOnly renamer.dependency("mezz.jei:jei-${project.minecraft_version}-forge:${project.jei_runtime_version}")
+    runtimeOnly renamer.dependency("net.mezzdev.config:mezz_config-${project.minecraft_version}-forge:${project.mezz_config_version}")
+    runtimeOnly renamer.dependency("net.mezzdev.config:mezz_config_gui-${project.minecraft_version}-forge:mc${project.minecraft_version}-${project.mezz_config_gui_version}")
+    runtimeOnly renamer.dependency("maven.modrinth:worldedit:${project.worldedit_runtime_version}")
+}
+
+tasks.named('processResources', ProcessResources) {
+    def replaceProperties = [
+            mod_version            : project.mod_version,
+            minecraft_version_range: project.minecraft_version_range,
+            forge_version_range    : project.forge_version_range,
+    ]
+    inputs.properties replaceProperties
+    filesMatching('META-INF/mods.toml') {
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar) {
+    archiveClassifier = 'slim'
+    manifest {
+        attributes 'MixinConfigs': "${modId}.mixins.json"
+    }
+}
+
+tasks.named('jarJar') {
+    archiveClassifier = 'unobfuscated'
+}
+
+renamer.mappings.from minecraft.dependency.toSrgFile
+
+renamer.enableMixinRefmaps {
+    config "${modId}.mixins.json"
+    refMap = "${modId}.refmap.json"
+}
+
+renamer.classes(tasks.named('jarJar', Jar)) {
+    archiveClassifier = ''
+    mappings renamer.mixin.generatedMappings
+}
+
 tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
     it.options.release = 17
 }
 
@@ -60,6 +124,8 @@ java {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+
+idea.module { downloadJavadoc = downloadSources = true }
 
 spotless {
     java {

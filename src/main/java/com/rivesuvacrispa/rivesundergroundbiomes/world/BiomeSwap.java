@@ -3,13 +3,13 @@ package com.rivesuvacrispa.rivesundergroundbiomes.world;
 import com.mojang.datafixers.util.Pair;
 import com.rivesuvacrispa.rivesundergroundbiomes.RivesUndergroundBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.mixin.HolderReferenceAccessor;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -24,7 +24,7 @@ public final class BiomeSwap {
     private static final int[][] NEIGHBOURS = {
         {NEIGHBOUR_CELLS, 0}, {-NEIGHBOUR_CELLS, 0}, {0, NEIGHBOUR_CELLS}, {0, -NEIGHBOUR_CELLS}
     };
-    private static final boolean TERRABLENDER = FabricLoader.getInstance().isModLoaded("terrablender");
+    private static final boolean TERRABLENDER = ModList.get().isLoaded("terrablender");
     private static final Set<ResourceKey<Biome>> OVERWORLD_MARKERS =
             Set.of(Biomes.DESERT, Biomes.JUNGLE, Biomes.SNOWY_PLAINS);
 

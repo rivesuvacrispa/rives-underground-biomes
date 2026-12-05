@@ -2,10 +2,7 @@ package com.rivesuvacrispa.rivesundergroundbiomes.datagen;
 
 import com.rivesuvacrispa.rivesundergroundbiomes.ModEntities;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.Zone;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BiomeDefaultFeatures;
@@ -25,25 +22,7 @@ import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.concurrent.CompletableFuture;
-
-public class BiomeProvider extends FabricDynamicRegistryProvider {
-    public BiomeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
-    }
-
-    @Override
-    protected void configure(HolderLookup.Provider registries, Entries entries) {
-        entries.addAll(registries.lookupOrThrow(Registries.CONFIGURED_FEATURE));
-        entries.addAll(registries.lookupOrThrow(Registries.PLACED_FEATURE));
-        entries.addAll(registries.lookupOrThrow(Registries.BIOME));
-    }
-
-    @Override
-    public String getName() {
-        return "Underground biomes and features";
-    }
-
+public final class BiomeProvider {
     // features use the same BiomeDefaultFeatures calls in vanilla order
     // any other order crashes with a feature order cycle
     public static void bootstrap(BootstapContext<Biome> context) {
@@ -200,4 +179,6 @@ public class BiomeProvider extends FabricDynamicRegistryProvider {
         float t = Mth.clamp(temperature / 3.0F, -1.0F, 1.0F);
         return Mth.hsvToRgb(0.62222224F - t * 0.05F, 0.5F + t * 0.1F, 1.0F);
     }
+
+    private BiomeProvider() {}
 }

@@ -1,30 +1,37 @@
 package com.rivesuvacrispa.rivesundergroundbiomes.datagen;
 
+import com.google.gson.JsonObject;
 import com.rivesuvacrispa.rivesundergroundbiomes.ModBlocks;
 import com.rivesuvacrispa.rivesundergroundbiomes.RivesUndergroundBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.Host;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.OreKind;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
 
-public class RecipeProvider extends FabricRecipeProvider {
-    public RecipeProvider(FabricDataOutput output) {
+public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
+    public RecipeProvider(PackOutput output) {
         super(output);
     }
 
     @Override
-    public void buildRecipes(Consumer<FinishedRecipe> exporter) {
+    protected void buildRecipes(Consumer<FinishedRecipe> output) {
+        generate(recipe -> output.accept(new OwnNamespace(recipe)));
+    }
+
+    private void generate(Consumer<FinishedRecipe> exporter) {
         for (Host host : Host.VALUES) {
             for (OreKind kind : OreKind.VALUES) {
                 cook(exporter, ModBlocks.ore(host, kind), kind.smeltResult, kind.smeltXp);
@@ -92,6 +99,38 @@ public class RecipeProvider extends FabricRecipeProvider {
             stonecutterResultFromBase(exporter, RecipeCategory.DECORATIONS, ModBlocks.PEARLSTONE_BRICK_WALL, base);
             stonecutterResultFromBase(exporter, blocks, ModBlocks.CHISELED_PEARLSTONE, base);
             stonecutterResultFromBase(exporter, blocks, ModBlocks.PEARLSTONE_PILLAR, base);
+        }
+    }
+
+    private record OwnNamespace(FinishedRecipe recipe) implements FinishedRecipe {
+        @Override
+        public void serializeRecipeData(JsonObject json) {
+            recipe.serializeRecipeData(json);
+        }
+
+        @Override
+        public ResourceLocation getId() {
+            return own(recipe.getId());
+        }
+
+        @Override
+        public RecipeSerializer<?> getType() {
+            return recipe.getType();
+        }
+
+        @Override
+        public @Nullable JsonObject serializeAdvancement() {
+            return recipe.serializeAdvancement();
+        }
+
+        @Override
+        public @Nullable ResourceLocation getAdvancementId() {
+            ResourceLocation id = recipe.getAdvancementId();
+            return id == null ? null : own(id);
+        }
+
+        private static ResourceLocation own(ResourceLocation id) {
+            return RivesUndergroundBiomes.id(id.getPath());
         }
     }
 

@@ -29,55 +29,85 @@ import com.rivesuvacrispa.rivesundergroundbiomes.world.feature.SupportedBlobFeat
 import com.rivesuvacrispa.rivesundergroundbiomes.world.feature.UnderwaterGardenFeature;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.feature.VineCurtainFeature;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.feature.WaterCoatFeature;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraftforge.registries.RegisterEvent;
 
 public final class ModFeatures {
-    public static final SpeleothemFeature SPELEOTHEM = register("speleothem", new SpeleothemFeature());
-    public static final AttachedBlockFeature ATTACHED_BLOCK = register("attached_block", new AttachedBlockFeature());
-    public static final RootTangleFeature ROOT_TANGLE = register("root_tangle", new RootTangleFeature());
-    public static final BeeNestFeature BEE_NEST = register("bee_nest", new BeeNestFeature());
-    public static final GiantHiveFeature GIANT_HIVE = register("giant_hive", new GiantHiveFeature());
-    public static final SpiderNestFeature SPIDER_NEST = register("spider_nest", new SpiderNestFeature());
-    public static final RibCageFeature RIB_CAGE = register("rib_cage", new RibCageFeature());
-    public static final BuriedRelicFeature BURIED_RELIC = register("buried_relic", new BuriedRelicFeature());
-    public static final NoiseNetFeature NOISE_NET = register("noise_net", new NoiseNetFeature());
-    public static final MossCoatFeature MOSS_COAT = register("moss_coat", new MossCoatFeature());
-    public static final VineCurtainFeature VINE_CURTAIN = register("vine_curtain", new VineCurtainFeature());
-    public static final UnderwaterGardenFeature UNDERWATER_GARDEN =
-            register("underwater_garden", new UnderwaterGardenFeature());
-    public static final DungeonFeature DUNGEON = register("dungeon", new DungeonFeature());
-    public static final JungleShaftFeature JUNGLE_SHAFT = register("jungle_shaft", new JungleShaftFeature());
-    public static final PrismarineGrottoFeature PRISMARINE_GROTTO =
-            register("prismarine_grotto", new PrismarineGrottoFeature());
-    public static final IceBubbleFeature ICE_BUBBLE = register("ice_bubble", new IceBubbleFeature());
-    public static final AntBurrowFeature ANT_BURROW = register("ant_burrow", new AntBurrowFeature());
-    public static final SupportedBlobFeature SUPPORTED_BLOB = register("supported_blob", new SupportedBlobFeature());
-    public static final WaterCoatFeature WATER_COAT = register("water_coat", new WaterCoatFeature());
-    public static final HangingCoralFeature HANGING_CORAL = register("hanging_coral", new HangingCoralFeature());
-    public static final RockFormationFeature ROCK_FORMATION = register("rock_formation", new RockFormationFeature());
-    public static final ReefCarpetFeature REEF_CARPET = register("reef_carpet", new ReefCarpetFeature());
-    public static final ReefShrineFeature REEF_SHRINE = register("reef_shrine", new ReefShrineFeature());
-    public static final SunkenSubmarineFeature SUNKEN_SUBMARINE =
-            register("sunken_submarine", new SunkenSubmarineFeature());
-    public static final ReefTempleFeature REEF_TEMPLE = register("reef_temple", new ReefTempleFeature());
-    public static final AncientRuinFeature ANCIENT_RUIN = register("ancient_ruin", new AncientRuinFeature());
-    public static final ReefGeodeFeature REEF_GEODE = register("reef_geode", new ReefGeodeFeature());
+    public static SpeleothemFeature SPELEOTHEM;
+    public static AttachedBlockFeature ATTACHED_BLOCK;
+    public static RootTangleFeature ROOT_TANGLE;
+    public static BeeNestFeature BEE_NEST;
+    public static GiantHiveFeature GIANT_HIVE;
+    public static SpiderNestFeature SPIDER_NEST;
+    public static RibCageFeature RIB_CAGE;
+    public static BuriedRelicFeature BURIED_RELIC;
+    public static NoiseNetFeature NOISE_NET;
+    public static MossCoatFeature MOSS_COAT;
+    public static VineCurtainFeature VINE_CURTAIN;
+    public static UnderwaterGardenFeature UNDERWATER_GARDEN;
+    public static DungeonFeature DUNGEON;
+    public static JungleShaftFeature JUNGLE_SHAFT;
+    public static PrismarineGrottoFeature PRISMARINE_GROTTO;
+    public static IceBubbleFeature ICE_BUBBLE;
+    public static AntBurrowFeature ANT_BURROW;
+    public static SupportedBlobFeature SUPPORTED_BLOB;
+    public static WaterCoatFeature WATER_COAT;
+    public static HangingCoralFeature HANGING_CORAL;
+    public static RockFormationFeature ROCK_FORMATION;
+    public static ReefCarpetFeature REEF_CARPET;
+    public static ReefShrineFeature REEF_SHRINE;
+    public static SunkenSubmarineFeature SUNKEN_SUBMARINE;
+    public static ReefTempleFeature REEF_TEMPLE;
+    public static AncientRuinFeature ANCIENT_RUIN;
+    public static ReefGeodeFeature REEF_GEODE;
 
-    public static final StructureProcessorType<FloodProcessor> FLOOD_PROCESSOR = Registry.register(
-            BuiltInRegistries.STRUCTURE_PROCESSOR, RivesUndergroundBiomes.id("flood"), () -> FloodProcessor.CODEC);
-    public static final StructureProcessorType<RuinProcessor> RUIN_PROCESSOR = Registry.register(
-            BuiltInRegistries.STRUCTURE_PROCESSOR, RivesUndergroundBiomes.id("ruin"), () -> RuinProcessor.CODEC);
+    public static StructureProcessorType<FloodProcessor> FLOOD_PROCESSOR;
+    public static StructureProcessorType<RuinProcessor> RUIN_PROCESSOR;
 
-    private static <C extends FeatureConfiguration, F extends Feature<C>> F register(String name, F feature) {
-        return Registry.register(BuiltInRegistries.FEATURE, RivesUndergroundBiomes.id(name), feature);
+    public static void registerFeatures(RegisterEvent.RegisterHelper<Feature<?>> helper) {
+        SPELEOTHEM = register(helper, "speleothem", new SpeleothemFeature());
+        ATTACHED_BLOCK = register(helper, "attached_block", new AttachedBlockFeature());
+        ROOT_TANGLE = register(helper, "root_tangle", new RootTangleFeature());
+        BEE_NEST = register(helper, "bee_nest", new BeeNestFeature());
+        GIANT_HIVE = register(helper, "giant_hive", new GiantHiveFeature());
+        SPIDER_NEST = register(helper, "spider_nest", new SpiderNestFeature());
+        RIB_CAGE = register(helper, "rib_cage", new RibCageFeature());
+        BURIED_RELIC = register(helper, "buried_relic", new BuriedRelicFeature());
+        NOISE_NET = register(helper, "noise_net", new NoiseNetFeature());
+        MOSS_COAT = register(helper, "moss_coat", new MossCoatFeature());
+        VINE_CURTAIN = register(helper, "vine_curtain", new VineCurtainFeature());
+        UNDERWATER_GARDEN = register(helper, "underwater_garden", new UnderwaterGardenFeature());
+        DUNGEON = register(helper, "dungeon", new DungeonFeature());
+        JUNGLE_SHAFT = register(helper, "jungle_shaft", new JungleShaftFeature());
+        PRISMARINE_GROTTO = register(helper, "prismarine_grotto", new PrismarineGrottoFeature());
+        ICE_BUBBLE = register(helper, "ice_bubble", new IceBubbleFeature());
+        ANT_BURROW = register(helper, "ant_burrow", new AntBurrowFeature());
+        SUPPORTED_BLOB = register(helper, "supported_blob", new SupportedBlobFeature());
+        WATER_COAT = register(helper, "water_coat", new WaterCoatFeature());
+        HANGING_CORAL = register(helper, "hanging_coral", new HangingCoralFeature());
+        ROCK_FORMATION = register(helper, "rock_formation", new RockFormationFeature());
+        REEF_CARPET = register(helper, "reef_carpet", new ReefCarpetFeature());
+        REEF_SHRINE = register(helper, "reef_shrine", new ReefShrineFeature());
+        SUNKEN_SUBMARINE = register(helper, "sunken_submarine", new SunkenSubmarineFeature());
+        REEF_TEMPLE = register(helper, "reef_temple", new ReefTempleFeature());
+        ANCIENT_RUIN = register(helper, "ancient_ruin", new AncientRuinFeature());
+        REEF_GEODE = register(helper, "reef_geode", new ReefGeodeFeature());
     }
 
-    // loads the class so the static fields register
-    public static void init() {}
+    public static void registerProcessors(RegisterEvent.RegisterHelper<StructureProcessorType<?>> helper) {
+        FLOOD_PROCESSOR = () -> FloodProcessor.CODEC;
+        RUIN_PROCESSOR = () -> RuinProcessor.CODEC;
+        helper.register(RivesUndergroundBiomes.id("flood"), FLOOD_PROCESSOR);
+        helper.register(RivesUndergroundBiomes.id("ruin"), RUIN_PROCESSOR);
+    }
+
+    private static <C extends FeatureConfiguration, F extends Feature<C>> F register(
+            RegisterEvent.RegisterHelper<Feature<?>> helper, String name, F feature) {
+        helper.register(RivesUndergroundBiomes.id(name), feature);
+        return feature;
+    }
 
     private ModFeatures() {}
 }

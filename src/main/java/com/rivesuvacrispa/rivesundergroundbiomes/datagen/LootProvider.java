@@ -1,12 +1,14 @@
 package com.rivesuvacrispa.rivesundergroundbiomes.datagen;
 
 import com.rivesuvacrispa.rivesundergroundbiomes.ModBlocks;
+import com.rivesuvacrispa.rivesundergroundbiomes.RivesUndergroundBiomes;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.Host;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.OreKind;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
@@ -18,9 +20,19 @@ import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
-public class LootProvider extends FabricBlockLootTableProvider {
-    public LootProvider(FabricDataOutput output) {
-        super(output);
+import java.util.Set;
+
+public class LootProvider extends BlockLootSubProvider {
+    public LootProvider() {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags());
+    }
+
+    @Override
+    protected Iterable<Block> getKnownBlocks() {
+        return BuiltInRegistries.BLOCK.stream()
+                .filter(block ->
+                        BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(RivesUndergroundBiomes.MOD_ID))
+                .toList();
     }
 
     @Override
@@ -30,6 +42,7 @@ public class LootProvider extends FabricBlockLootTableProvider {
                 .filter(block -> block != ModBlocks.ANTHILL && block != ModBlocks.FROST_CRYSTAL)
                 .forEach(this::dropSelf);
         dropWhenSilkTouch(ModBlocks.THIN_ICE);
+        add(ModBlocks.QUICKSAND, noDrop());
         dropSelf(ModBlocks.PEARL_SAND);
         add(ModBlocks.FROST_CRYSTAL, createSingleItemTableWithSilkTouch(ModBlocks.FROST_CRYSTAL, Items.ICE));
         dropSelf(ModBlocks.PERMAFROST_BRICKS);

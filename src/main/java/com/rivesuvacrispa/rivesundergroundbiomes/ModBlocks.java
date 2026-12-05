@@ -2,6 +2,7 @@ package com.rivesuvacrispa.rivesundergroundbiomes;
 
 import com.rivesuvacrispa.rivesundergroundbiomes.block.AnthillBlock;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.BiomeChestBlock;
+import com.rivesuvacrispa.rivesundergroundbiomes.block.BiomeChestItem;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.BuddingPrismarineBlock;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.GlowshroomItem;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.Host;
@@ -11,10 +12,8 @@ import com.rivesuvacrispa.rivesundergroundbiomes.block.QuicksandBlock;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.SmallPlantBlock;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.SpeleothemBlock;
 import com.rivesuvacrispa.rivesundergroundbiomes.block.ThinIceBlock;
-import net.minecraft.core.Registry;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
@@ -35,11 +34,14 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraftforge.registries.RegisterEvent;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public final class ModBlocks {
     public static final List<Item> ALL_ITEMS = new ArrayList<>();
@@ -95,8 +97,23 @@ public final class ModBlocks {
             SoundEvents.SAND_FALL);
 
     private static final Map<Host, EnumMap<OreKind, Block>> ORES = new EnumMap<>(Host.class);
+    private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
+    private static final Map<String, Supplier<Item>> ITEMS = new LinkedHashMap<>();
 
-    public static void init() {
+    public static void registerBlocks(RegisterEvent.RegisterHelper<Block> helper) {
+        createBlocks();
+        BLOCKS.forEach((name, block) -> helper.register(RivesUndergroundBiomes.id(name), block));
+    }
+
+    public static void registerItems(RegisterEvent.RegisterHelper<Item> helper) {
+        ITEMS.forEach((name, factory) -> {
+            Item item = factory.get();
+            helper.register(RivesUndergroundBiomes.id(name), item);
+            ALL_ITEMS.add(item);
+        });
+    }
+
+    private static void createBlocks() {
         SANDSLATE = register(
                 "sandslate",
                 new RotatedPillarBlock(Properties.copy(Blocks.DEEPSLATE).mapColor(MapColor.SAND)));
@@ -213,10 +230,7 @@ public final class ModBlocks {
                                 .pushReaction(PushReaction.DESTROY),
                         Block.box(4, 0, 4, 12, 9, 12),
                         (ground, level) -> true));
-        ALL_ITEMS.add(Registry.register(
-                BuiltInRegistries.ITEM,
-                RivesUndergroundBiomes.id("glowshroom"),
-                new GlowshroomItem(GLOWSHROOM, new Item.Properties())));
+        ITEMS.put("glowshroom", () -> new GlowshroomItem(GLOWSHROOM, new Item.Properties()));
         ANTHILL = registerBlock(
                 "anthill",
                 new AnthillBlock(
@@ -234,24 +248,22 @@ public final class ModBlocks {
         THIN_ICE = register("thin_ice", new ThinIceBlock(Properties.copy(Blocks.ICE)));
 
         // no block item like powder snow
-        QUICKSAND = Registry.register(
-                BuiltInRegistries.BLOCK,
-                RivesUndergroundBiomes.id("quicksand"),
+        QUICKSAND = registerBlock(
+                "quicksand",
                 new QuicksandBlock(Properties.copy(Blocks.SAND)
                         .dynamicShape()
                         .isViewBlocking((state, level, pos) -> true)
                         .isSuffocating((state, level, pos) -> false)));
-        QUICKSAND_BUCKET = Registry.register(
-                BuiltInRegistries.ITEM,
-                RivesUndergroundBiomes.id("quicksand_bucket"),
-                new SolidBucketItem(QUICKSAND, SoundEvents.SAND_PLACE, new Item.Properties().stacksTo(1)));
-        ALL_ITEMS.add(QUICKSAND_BUCKET);
+        ITEMS.put(
+                "quicksand_bucket",
+                () -> QUICKSAND_BUCKET =
+                        new SolidBucketItem(QUICKSAND, SoundEvents.SAND_PLACE, new Item.Properties().stacksTo(1)));
 
-        DESERT_CHEST = register("desert_chest", new BiomeChestBlock(Properties.copy(Blocks.SANDSTONE)));
-        JUNGLE_CHEST = register("jungle_chest", new BiomeChestBlock(Properties.copy(Blocks.JUNGLE_PLANKS)));
-        FROST_CHEST = register("frost_chest", new BiomeChestBlock(Properties.copy(PERMAFROST_BRICKS)));
-        PRISMARINE_CHEST = register("prismarine_chest", new BiomeChestBlock(Properties.copy(Blocks.PRISMARINE)));
-        SPIDER_CHEST = register("spider_chest", new BiomeChestBlock(Properties.copy(Blocks.CHEST)));
+        DESERT_CHEST = registerChest("desert_chest", new BiomeChestBlock(Properties.copy(Blocks.SANDSTONE)));
+        JUNGLE_CHEST = registerChest("jungle_chest", new BiomeChestBlock(Properties.copy(Blocks.JUNGLE_PLANKS)));
+        FROST_CHEST = registerChest("frost_chest", new BiomeChestBlock(Properties.copy(PERMAFROST_BRICKS)));
+        PRISMARINE_CHEST = registerChest("prismarine_chest", new BiomeChestBlock(Properties.copy(Blocks.PRISMARINE)));
+        SPIDER_CHEST = registerChest("spider_chest", new BiomeChestBlock(Properties.copy(Blocks.CHEST)));
     }
 
     public static List<Block> chests() {
@@ -322,13 +334,19 @@ public final class ModBlocks {
 
     private static Block register(String name, Block block) {
         registerBlock(name, block);
-        ALL_ITEMS.add(Registry.register(
-                BuiltInRegistries.ITEM, RivesUndergroundBiomes.id(name), new BlockItem(block, new Item.Properties())));
+        ITEMS.put(name, () -> new BlockItem(block, new Item.Properties()));
+        return block;
+    }
+
+    private static Block registerChest(String name, Block block) {
+        registerBlock(name, block);
+        ITEMS.put(name, () -> new BiomeChestItem(block, new Item.Properties()));
         return block;
     }
 
     private static Block registerBlock(String name, Block block) {
-        return Registry.register(BuiltInRegistries.BLOCK, RivesUndergroundBiomes.id(name), block);
+        BLOCKS.put(name, block);
+        return block;
     }
 
     private ModBlocks() {}

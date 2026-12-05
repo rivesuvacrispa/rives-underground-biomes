@@ -3,8 +3,7 @@ package com.rivesuvacrispa.rivesundergroundbiomes.datagen;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.feature.AncientRuinFeature;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.feature.ReefTreasure;
 import com.rivesuvacrispa.rivesundergroundbiomes.world.feature.SunkenSubmarineFeature;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -17,16 +16,11 @@ import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
 import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemDamageFunction;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.function.BiConsumer;
 
-public class ChestLootProvider extends SimpleFabricLootTableProvider {
-    public ChestLootProvider(FabricDataOutput output) {
-        super(output, LootContextParamSets.CHEST);
-    }
-
+public class ChestLootProvider implements LootTableSubProvider {
     @Override
     public void generate(BiConsumer<ResourceLocation, LootTable.Builder> exporter) {
         exporter.accept(
