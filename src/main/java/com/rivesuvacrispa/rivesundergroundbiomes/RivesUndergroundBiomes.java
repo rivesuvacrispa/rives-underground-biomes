@@ -56,7 +56,7 @@ public class RivesUndergroundBiomes {
                         id("main"),
                         CreativeModeTab.builder()
                                 .title(Component.translatable("itemGroup." + MOD_ID))
-                                .icon(() -> new ItemStack(ModBlocks.SANDSLATE))
+                                .icon(() -> new ItemStack(ModBlocks.GLOWSHROOM))
                                 .displayItems((params, output) -> ModBlocks.ALL_ITEMS.forEach(output::accept))
                                 .build()));
     }
