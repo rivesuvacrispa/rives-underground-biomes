@@ -51,7 +51,7 @@ public class ModelProvider implements DataProvider {
     private static final ModelTemplate CHEST_ITEM = new ModelTemplate(
             Optional.of(RivesUndergroundBiomes.id("item/template_chest")), Optional.empty(), TextureSlot.PARTICLE);
     private static final ModelTemplate SPELEOTHEM = new ModelTemplate(
-            Optional.of(ResourceLocation.withDefaultNamespace("block/pointed_dripstone")),
+            Optional.of(new ResourceLocation("minecraft", "block/pointed_dripstone")),
             Optional.empty(),
             TextureSlot.CROSS);
 
@@ -128,7 +128,7 @@ public class ModelProvider implements DataProvider {
         } else if (json.isJsonObject()) {
             json.getAsJsonObject().entrySet().forEach(entry -> {
                 if (entry.getKey().equals("model") && entry.getValue().isJsonPrimitive()) {
-                    models.accept(ResourceLocation.parse(entry.getValue().getAsString()));
+                    models.accept(new ResourceLocation(entry.getValue().getAsString()));
                 } else {
                     collectModels(entry.getValue(), models);
                 }
@@ -262,7 +262,7 @@ public class ModelProvider implements DataProvider {
     private static void vanillaTextured(BlockModelGenerators generators, Block block, String texture) {
         ResourceLocation model = ModelTemplates.CUBE_ALL.create(
                 block,
-                TextureMapping.cube(ResourceLocation.withDefaultNamespace("block/" + texture)),
+                TextureMapping.cube(new ResourceLocation("minecraft", "block/" + texture)),
                 generators.modelOutput);
         generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, model));
     }
@@ -287,7 +287,7 @@ public class ModelProvider implements DataProvider {
         ModBlocks.speleothems().forEach(block -> generators.generateFlatItem(block.asItem(), ModelTemplates.FLAT_ITEM));
         generators.generateFlatItem(ModBlocks.QUICKSAND_BUCKET, ModelTemplates.FLAT_ITEM);
         ModelTemplate spawnEgg = new ModelTemplate(
-                Optional.of(ResourceLocation.withDefaultNamespace("item/template_spawn_egg")), Optional.empty());
+                Optional.of(new ResourceLocation("minecraft", "item/template_spawn_egg")), Optional.empty());
         ModEntities.SPAWN_EGGS.forEach(egg -> generators.generateFlatItem(egg, spawnEgg));
     }
 }

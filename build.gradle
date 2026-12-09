@@ -1,9 +1,7 @@
 plugins {
     id 'java'
     id 'idea'
-    id 'net.minecraftforge.gradle' version '[7.0,8)'
-    id 'net.minecraftforge.renamer' version '1.1.8'
-    id 'net.minecraftforge.jarjar' version '0.2.3'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.150'
     id 'com.diffplug.spotless' version '8.11.0'
 }
 
@@ -15,65 +13,87 @@ base {
 }
 
 def modId = 'rives_underground_biomes'
-def runDirectory = layout.projectDirectory.dir("run-forge-${project.minecraft_version}")
-def generatedResources = layout.projectDirectory.dir('src/generated/resources')
+def runDirectory = layout.projectDirectory.dir("run-neoforge-${project.minecraft_version}")
+def generatedResources = layout.projectDirectory.dir("src/main/generated-neoforge-${project.minecraft_version}/resources")
 
 sourceSets.main.resources.srcDir generatedResources
 
-minecraft {
-    mappings channel: 'official', version: project.minecraft_version
-    accessTransformer = true
+legacyForge {
+    enable {
+        neoForgeVersion = "${project.minecraft_version}-${project.neoforge_version}"
+    }
+
+    validateAccessTransformers = true
 
     runs {
         configureEach {
-            workingDir = runDirectory
+            gameDirectory = runDirectory
         }
-        register('client')
-        register('server') {
-            args '--nogui'
+        client {
+            client()
+            ideName = "NeoForge ${project.minecraft_version} Client"
         }
-        register('gameTestServer') {
+        server {
+            server()
+            ideName = "NeoForge ${project.minecraft_version} Server"
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            ideName = "NeoForge ${project.minecraft_version} GameTest Server"
             systemProperty 'forge.enabledGameTestNamespaces', modId
         }
-        register('data') {
-            args '--mod', modId, '--all',
+        data {
+            data()
+            ideName = "NeoForge ${project.minecraft_version} Data"
+            programArguments.addAll '--mod', modId, '--all',
                     '--output', generatedResources.asFile.absolutePath,
                     '--existing', layout.projectDirectory.dir('src/main/resources').asFile.absolutePath
         }
     }
-}
 
-['Client', 'Server'].each { side ->
-    tasks.register("runForge${side}") {
-        group = 'forgegradle runs'
-        description = "Runs the Forge ${project.minecraft_version} ${side.toLowerCase()}."
-        dependsOn "run${side}"
+    mods {
+        "${modId}" {
+            sourceSet sourceSets.main
+        }
     }
 }
 
+mixin {
+    add sourceSets.main, "${modId}.refmap.json"
+    config "${modId}.mixins.json"
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+obfuscation {
+    createRemappingConfiguration(configurations.localRuntime)
+}
+
 repositories {
-    minecraft.mavenizer(it)
-    maven fg.forgeMaven
-    maven fg.minecraftLibsMaven
     mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net/' }
     maven { url = 'https://maven.blamejared.com/' }
     maven { url = 'https://api.modrinth.com/maven' }
 }
 
-jarJar.register()
-
 dependencies {
-    implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
-
-    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     compileOnly annotationProcessor("io.github.llamalad7:mixinextras-common:${project.mixinextras_version}")
-    implementation jarJar("io.github.llamalad7:mixinextras-forge:${project.mixinextras_version}")
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:${project.mixinextras_version}")) {
+        version {
+            strictly "[${project.mixinextras_version},)"
+            prefer project.mixinextras_version
+        }
+    }
 
     compileOnly "com.github.glitchfiend:TerraBlender-forge:${project.minecraft_version}-${project.terrablender_version}"
-    runtimeOnly renamer.dependency("mezz.jei:jei-${project.minecraft_version}-forge:${project.jei_runtime_version}")
-    runtimeOnly renamer.dependency("net.mezzdev.config:mezz_config-${project.minecraft_version}-forge:${project.mezz_config_version}")
-    runtimeOnly renamer.dependency("net.mezzdev.config:mezz_config_gui-${project.minecraft_version}-forge:mc${project.minecraft_version}-${project.mezz_config_gui_version}")
-    runtimeOnly renamer.dependency("maven.modrinth:worldedit:${project.worldedit_runtime_version}")
+    modLocalRuntime "mezz.jei:jei-${project.minecraft_version}-forge:${project.jei_runtime_version}"
+    modLocalRuntime "net.mezzdev.config:mezz_config-${project.minecraft_version}-forge:${project.mezz_config_version}"
+    modLocalRuntime "net.mezzdev.config:mezz_config_gui-${project.minecraft_version}-forge:mc${project.minecraft_version}-${project.mezz_config_gui_version}"
+    modLocalRuntime "maven.modrinth:worldedit:${project.worldedit_runtime_version}"
 }
 
 tasks.named('processResources', ProcessResources) {
@@ -81,6 +101,7 @@ tasks.named('processResources', ProcessResources) {
             mod_version            : project.mod_version,
             minecraft_version_range: project.minecraft_version_range,
             forge_version_range    : project.forge_version_range,
+            loader_version_range   : project.loader_version_range,
     ]
     inputs.properties replaceProperties
     filesMatching('META-INF/mods.toml') {
@@ -89,26 +110,9 @@ tasks.named('processResources', ProcessResources) {
 }
 
 tasks.named('jar', Jar) {
-    archiveClassifier = 'slim'
     manifest {
         attributes 'MixinConfigs': "${modId}.mixins.json"
     }
-}
-
-tasks.named('jarJar') {
-    archiveClassifier = 'unobfuscated'
-}
-
-renamer.mappings.from minecraft.dependency.toSrgFile
-
-renamer.enableMixinRefmaps {
-    config "${modId}.mixins.json"
-    refMap = "${modId}.refmap.json"
-}
-
-renamer.classes(tasks.named('jarJar', Jar)) {
-    archiveClassifier = ''
-    mappings renamer.mixin.generatedMappings
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -35,11 +35,11 @@ import java.util.concurrent.CompletableFuture;
 
 public final class TagProviders {
     static <T> TagKey<T> c(ResourceKey<? extends Registry<T>> registry, String path) {
-        return TagKey.create(registry, ResourceLocation.fromNamespaceAndPath("c", path));
+        return TagKey.create(registry, new ResourceLocation("c", path));
     }
 
     static <T> TagKey<T> forge(ResourceKey<? extends Registry<T>> registry, String path) {
-        return TagKey.create(registry, ResourceLocation.fromNamespaceAndPath("forge", path));
+        return TagKey.create(registry, new ResourceLocation("forge", path));
     }
 
     public static class Blocks extends BlockTagsProvider {
@@ -237,8 +237,8 @@ public final class TagProviders {
                     .addTag(BiomeTags.IS_JUNGLE)
                     .addOptionalTag(c(Registries.BIOME, "jungle"))
                     .addOptionalTag(c(Registries.BIOME, "is_jungle"))
-                    .addOptionalTag(ResourceLocation.fromNamespaceAndPath("natures_spirit", "is_tropical_woods"))
-                    .addOptional(ResourceLocation.fromNamespaceAndPath("regions_unexplored", "bamboo_forest"));
+                    .addOptionalTag(new ResourceLocation("natures_spirit", "is_tropical_woods"))
+                    .addOptional(new ResourceLocation("regions_unexplored", "bamboo_forest"));
             tag(Zone.ICE.surfaceTag)
                     .add(
                             net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS,
@@ -257,12 +257,12 @@ public final class TagProviders {
                     .addOptionalTag(c(Registries.BIOME, "is_snowy"))
                     .addOptionalTag(c(Registries.BIOME, "is_icy"))
                     .addOptionalTag(forge(Registries.BIOME, "is_snowy"))
-                    .addOptional(ResourceLocation.fromNamespaceAndPath("biomeswevegone", "frosted_taiga"))
-                    .addOptional(ResourceLocation.fromNamespaceAndPath("biomeswevegone", "frosted_coniferous_forest"))
-                    .addOptional(ResourceLocation.fromNamespaceAndPath("natures_spirit", "snowy_redwood_forest"));
+                    .addOptional(new ResourceLocation("biomeswevegone", "frosted_taiga"))
+                    .addOptional(new ResourceLocation("biomeswevegone", "frosted_coniferous_forest"))
+                    .addOptional(new ResourceLocation("natures_spirit", "snowy_redwood_forest"));
             tag(Zone.REEF.surfaceTag).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
             tag(ModBiomeTags.NO_UNDERGROUND_ZONE)
-                    .addOptional(ResourceLocation.fromNamespaceAndPath("natures_spirit", "snowcapped_red_peaks"))
+                    .addOptional(new ResourceLocation("natures_spirit", "snowcapped_red_peaks"))
                     .addOptionalTag(c(Registries.BIOME, "caves"))
                     .addOptionalTag(forge(Registries.BIOME, "is_underground"));
 
@@ -277,11 +277,11 @@ public final class TagProviders {
                 "andesite_caves", "deep_caves", "diorite_caves", "frostfire_caves", "fungal_caves",
                 "granite_caves", "infested_caves", "mantle_caves", "thermal_caves", "tuff_caves"
             }) {
-                terralith.addOptional(ResourceLocation.fromNamespaceAndPath("terralith", "cave/" + cave));
+                terralith.addOptional(new ResourceLocation("terralith", "cave/" + cave));
             }
             tag(ModBiomeTags.YUNGS_CAVES)
-                    .addOptional(ResourceLocation.fromNamespaceAndPath("yungscavebiomes", "lost_caves"))
-                    .addOptional(ResourceLocation.fromNamespaceAndPath("yungscavebiomes", "frosted_caves"));
+                    .addOptional(new ResourceLocation("yungscavebiomes", "lost_caves"))
+                    .addOptional(new ResourceLocation("yungscavebiomes", "frosted_caves"));
             tag(ModBiomeTags.INHERITS_NEIGHBOURS).addTag(BiomeTags.IS_RIVER).addTag(BiomeTags.IS_BEACH);
 
             for (Zone zone : Zone.VALUES) {
@@ -295,9 +295,7 @@ public final class TagProviders {
             tag(c(Registries.BIOME, "climate_dry")).add(Zone.DESERT.biome);
             tag(c(Registries.BIOME, "climate_wet")).add(Zone.JUNGLE.biome);
             tag(c(Registries.BIOME, "climate_cold")).add(Zone.ICE.biome);
-            tag(TagKey.create(
-                            Registries.BIOME,
-                            ResourceLocation.fromNamespaceAndPath("stoneholm", "has_structure/underground_village")))
+            tag(TagKey.create(Registries.BIOME, new ResourceLocation("stoneholm", "has_structure/underground_village")))
                     .add(Zone.JUNGLE.biome, Zone.ICE.biome);
         }
     }

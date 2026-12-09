@@ -15,7 +15,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,11 +27,10 @@ public class RivesUndergroundBiomes {
     public static final Logger LOGGER = LoggerFactory.getLogger("Rives' Underground Biomes");
 
     public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+        return new ResourceLocation(MOD_ID, path);
     }
 
-    public RivesUndergroundBiomes(FMLJavaModLoadingContext context) {
-        IEventBus modBus = context.getModEventBus();
+    public RivesUndergroundBiomes(IEventBus modBus) {
         modBus.addListener(RivesUndergroundBiomes::register);
         modBus.addListener(ModEntities::createAttributes);
         modBus.addListener(ModEntities::registerSpawnPlacements);
